@@ -7,33 +7,51 @@
     <meta name="description" content="Explore Igor Iric's published isometric maps of cities and places in Serbia, Bosnia and Herzegovina, and Czechia.">
     <meta name="author" content="Igor Iric">
     <link rel="icon" type="image/png" sizes="16x16" href="../assets/img/faviconicon.png">
-    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600,700" rel="stylesheet">
-    <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
-    <link href="../assets/css/style.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&amp;family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap" rel="stylesheet">
     <style>
-        body { height: auto; background: #fafafa; }
-        .maps-header { padding: 28px 0; border-bottom: 1px solid #e1e1e1; background: #fff; }
-        .maps-header a { color: #212121; font-weight: 600; }
-        .maps-main { padding-top: 64px; padding-bottom: 64px; }
-        .maps-main h1 { margin: 0 0 20px; font-size: clamp(32px, 6vw, 48px); font-weight: 700; }
-        .maps-intro { max-width: 640px; margin-bottom: 40px; line-height: 1.8; color: #555; }
-        .maps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; padding: 0; list-style: none; }
+        :root {
+            --forest: #213b2c;
+            --forest-deep: #182e21;
+            --grass: #8cc063;
+            --paper: #e5eedc;
+            --ink: #eef1e6;
+            --muted: #c4d4ba;
+            --display: "Pixelify Sans", "Courier New", monospace;
+            --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--paper); color: var(--forest-deep); font: 18px/1.6 var(--body); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        a { color: inherit; }
+        .maps-header { padding: 20px 0; background: var(--forest); color: var(--ink); border-bottom: 4px solid var(--grass); }
+        .maps-header a { font-weight: 700; text-decoration: none; }
+        .maps-header a:hover { text-decoration: underline; }
+        .maps-main { padding-top: 56px; padding-bottom: 64px; }
+        .maps-kicker { margin: 0 0 12px; font: 700 16px var(--display); text-transform: uppercase; letter-spacing: .08em; }
+        .maps-main h1 { margin: 0 0 20px; font: 700 clamp(40px, 7vw, 72px)/1 var(--display); }
+        .maps-intro { max-width: 680px; margin: 0 0 40px; }
+        .maps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 0; padding: 0; list-style: none; }
         .maps-grid li { min-width: 0; }
-        .map-card { display: flex; flex-direction: column; height: 100%; padding: 28px; border: 1px solid #e1e1e1; background: #fff; color: #212121; }
-        .map-card:hover { color: #212121; border-color: #212121; }
-        .map-card h2 { margin: 0 0 12px; font-size: 24px; font-weight: 600; line-height: 1.4; }
-        .map-card p { margin: 0 0 28px; color: #555; line-height: 1.6; }
-        .map-card span { margin-top: auto; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-        .maps-footer { padding: 28px 0; border-top: 1px solid #e1e1e1; line-height: 1.8; }
+        .map-card { display: flex; flex-direction: column; height: 100%; border: 2px solid var(--forest); background: var(--forest); color: var(--ink); text-decoration: none; box-shadow: 4px 4px 0 #b6cba3; }
+        .map-card:hover { border-color: var(--forest-deep); background: var(--forest-deep); }
+        .map-card img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; background: #1b2333; border-bottom: 2px solid var(--grass); }
+        .map-info { display: flex; flex-direction: column; flex: 1; padding: 20px; }
+        .map-card h2 { margin: 0 0 8px; font: 500 28px/1.2 var(--display); }
+        .map-card p { margin: 0 0 24px; color: var(--muted); font-size: 16px; }
+        .map-card span { margin-top: auto; color: #b6de93; font: 500 18px var(--display); }
+        .map-card:hover span { text-decoration: underline; text-underline-offset: 4px; }
+        .maps-footer { padding: 28px 0; border-top: 4px solid var(--grass); background: var(--forest); color: var(--ink); font-size: 16px; }
         .maps-footer p { margin: 0; }
-        .maps-footer a { color: #212121; text-decoration: underline; }
-        a:focus-visible { outline: 3px solid #212121; outline-offset: 5px; }
-        @media (max-width: 480px) {
+        .maps-footer a { text-underline-offset: 3px; }
+        a:focus-visible { outline: 3px solid #b65b24; outline-offset: 5px; }
+        .maps-header a:focus-visible, .maps-footer a:focus-visible { outline-color: #b6de93; }
+        @media (max-width: 900px) {
+            .maps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 580px) {
+            .container { padding-left: 20px; padding-right: 20px; }
             .maps-main { padding-top: 40px; padding-bottom: 40px; }
             .maps-grid { grid-template-columns: 1fr; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            a { transition: none; }
         }
     </style>
 </head>
@@ -44,70 +62,98 @@
         </div>
     </header>
     <main class="container maps-main">
+        <p class="maps-kicker">A little world to explore</p>
         <h1>Isometric maps</h1>
         <p class="maps-intro">Explore my published maps of cities and places in Serbia, Bosnia and Herzegovina, and Czechia. Choose a place to open its interactive isometric map.</p>
         <ul class="maps-grid" aria-label="Published maps">
             <li>
                 <a class="map-card" href="https://beograd.maps.iric.online/">
-                    <h2>Beograd</h2>
-                    <p>Serbia</p>
-                    <span>Open map &rarr;</span>
+                    <img src="previews/beograd.webp" alt="" width="960" height="600" decoding="async">
+                    <div class="map-info">
+                        <h2>Beograd</h2>
+                        <p>Serbia</p>
+                        <span>Open map &rarr;</span>
+                    </div>
                 </a>
             </li>
             <li>
                 <a class="map-card" href="https://bihac.maps.iric.online/">
-                    <h2>Biha&#263;</h2>
-                    <p>Bosnia and Herzegovina</p>
-                    <span>Open map &rarr;</span>
+                    <img src="previews/bihac.webp" alt="" width="960" height="600" decoding="async">
+                    <div class="map-info">
+                        <h2>Biha&#263;</h2>
+                        <p>Bosnia and Herzegovina</p>
+                        <span>Open map &rarr;</span>
+                    </div>
                 </a>
             </li>
             <li>
                 <a class="map-card" href="https://jabuka.maps.iric.online/">
-                    <h2>Jabuka</h2>
-                    <p>Serbia</p>
-                    <span>Open map &rarr;</span>
+                    <img src="previews/jabuka.webp" alt="" width="960" height="600" decoding="async">
+                    <div class="map-info">
+                        <h2>Jabuka</h2>
+                        <p>Serbia</p>
+                        <span>Open map &rarr;</span>
+                    </div>
                 </a>
             </li>
             <li>
                 <a class="map-card" href="https://kamechy.maps.iric.online/">
-                    <h2>Kamechy</h2>
-                    <p>Brno, Czechia</p>
-                    <span>Open map &rarr;</span>
+                    <img src="previews/kamechy.webp" alt="" width="960" height="600" loading="lazy" decoding="async">
+                    <div class="map-info">
+                        <h2>Kamechy</h2>
+                        <p>Brno, Czechia</p>
+                        <span>Open map &rarr;</span>
+                    </div>
                 </a>
             </li>
             <li>
                 <a class="map-card" href="https://kamena-gora.maps.iric.online/">
-                    <h2>Kamena Gora</h2>
-                    <p>Serbia</p>
-                    <span>Open map &rarr;</span>
+                    <img src="previews/kamena-gora.webp" alt="" width="960" height="600" loading="lazy" decoding="async">
+                    <div class="map-info">
+                        <h2>Kamena Gora</h2>
+                        <p>Serbia</p>
+                        <span>Open map &rarr;</span>
+                    </div>
                 </a>
             </li>
             <li>
                 <a class="map-card" href="https://krusevac.maps.iric.online/">
-                    <h2>Kru&#353;evac</h2>
-                    <p>Serbia</p>
-                    <span>Open map &rarr;</span>
+                    <img src="previews/krusevac.webp" alt="" width="960" height="600" loading="lazy" decoding="async">
+                    <div class="map-info">
+                        <h2>Kru&#353;evac</h2>
+                        <p>Serbia</p>
+                        <span>Open map &rarr;</span>
+                    </div>
                 </a>
             </li>
             <li>
                 <a class="map-card" href="https://lipno.maps.iric.online/">
-                    <h2>Lipno nad Vltavou</h2>
-                    <p>Czechia</p>
-                    <span>Open map &rarr;</span>
+                    <img src="previews/lipno.webp" alt="" width="960" height="600" loading="lazy" decoding="async">
+                    <div class="map-info">
+                        <h2>Lipno nad Vltavou</h2>
+                        <p>Czechia</p>
+                        <span>Open map &rarr;</span>
+                    </div>
                 </a>
             </li>
             <li>
                 <a class="map-card" href="https://prijepolje.maps.iric.online/">
-                    <h2>Prijepolje</h2>
-                    <p>Serbia</p>
-                    <span>Open map &rarr;</span>
+                    <img src="previews/prijepolje.webp" alt="" width="960" height="600" loading="lazy" decoding="async">
+                    <div class="map-info">
+                        <h2>Prijepolje</h2>
+                        <p>Serbia</p>
+                        <span>Open map &rarr;</span>
+                    </div>
                 </a>
             </li>
             <li>
                 <a class="map-card" href="https://vranje.maps.iric.online/">
-                    <h2>Vranje</h2>
-                    <p>Serbia</p>
-                    <span>Open map &rarr;</span>
+                    <img src="previews/vranje.webp" alt="" width="960" height="600" loading="lazy" decoding="async">
+                    <div class="map-info">
+                        <h2>Vranje</h2>
+                        <p>Serbia</p>
+                        <span>Open map &rarr;</span>
+                    </div>
                 </a>
             </li>
         </ul>
