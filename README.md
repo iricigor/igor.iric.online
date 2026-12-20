@@ -14,8 +14,8 @@ refresh the corresponding image when a map changes. The directory uses green
 colors and the same display/body fonts as the map sites, without changing shared
 homepage styles. The homepage navigation intentionally does not link to this page.
 
-`index2.html` is a preview of the redesigned homepage, served at `/index2.html`
-alongside the current `index.html`. It reuses the existing portrait
+`index.html` is the redesigned homepage. The original homepage is preserved at
+`/index2.html` and excluded from search indexing. The redesigned homepage reuses the existing portrait
 (`assets/img/DKF1.png`) and CV, with its own `assets/css/index2.css` and
 `assets/js/index2.js`. The hamburger menu switches between Neumorphism,
 Claymorphism and Liquid glass; the sun/moon switch toggles light and dark. Both
