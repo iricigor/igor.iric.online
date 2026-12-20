@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-look="clay">
+<head>
+<!--
+THESIS: A personal site that lets the visitor touch the material: one identity, three tactile surface languages (clay, soft UI, liquid glass), each in light and dark. Refuses the template split-hero with skill percentages.
+OWN-WORLD: Pastel lilac, mint, peach and sky fields; deep navy ink; rounded raised, inset or refractive surfaces; Manrope at heavy weights.
+STORY: Visitors meet Igor, see role, background and expertise, then reach him by email, LinkedIn or GitHub.
+FIRST VIEWPORT: Pill header (name, sections, Prague weather, style menu, sun/moon switch), optional gist message strip, hero panel with name left and illustrated portrait right, two actions.
+FORM: Approved mock set (claymorphism, neumorphism, liquid glass x light/dark); style menu demonstrates the forms.
+-->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Igor Irić</title>
+    <meta name="description" content="Igor Irić, Senior Software Engineering Manager at Microsoft Czech Republic. Programming, automation and team leadership.">
+    <meta name="author" content="Igor Irić">
+    <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ebe7fb">
+
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/img/faviconicon.png">
+    <link rel="apple-touch-icon" href="assets/img/DKF1.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+
+    <script>
+        (function () {
+            var root = document.documentElement;
+            try {
+                var theme = localStorage.getItem('ii-theme');
+                var look = localStorage.getItem('ii-look');
+                if (theme === 'light' || theme === 'dark') { root.setAttribute('data-theme', theme); }
+                if (look === 'neu' || look === 'clay' || look === 'glass') { root.setAttribute('data-look', look); }
+            } catch (e) { /* storage unavailable: keep defaults */ }
+        })();
+    </script>
+    <link href="assets/css/index2.css" rel="stylesheet">
+    <script src="assets/js/index2.js" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="page">
+        <header class="site-header">
+            <div class="header-bar surface">
+                <a class="brand" href="#top">Igor Irić</a>
+
+                <nav class="primary-nav" aria-label="Primary">
+                    <ul>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#expertise">Expertise</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </nav>
+
+                <p class="weather" id="weather" hidden>
+                    <svg class="weather-icon" aria-hidden="true"><use id="weather-icon" href="#i-cloud"></use></svg>
+                    <span>Prague</span>
+                    <span class="weather-sep" aria-hidden="true">·</span>
+                    <span id="weather-condition" class="weather-condition"></span>
+                    <span class="weather-sep" aria-hidden="true">·</span>
+                    <span id="weather-temperature"></span>
+                </p>
+
+                <div class="header-tools">
+                    <div class="menu" id="menu">
+                        <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="Open menu">
+                            <span class="menu-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                        </button>
+                        <div class="menu-panel surface" id="menu-panel" hidden>
+                            <nav class="menu-sections" aria-label="Sections">
+                                <ul>
+                                    <li><a href="#about">About</a></li>
+                                    <li><a href="#expertise">Expertise</a></li>
+                                    <li><a href="#contact">Contact</a></li>
+                                </ul>
+                            </nav>
+                            <fieldset class="look-picker">
+                                <legend>Style</legend>
+                                <label class="look-option">
+                                    <input type="radio" name="look" value="neu">
+                                    <span>Neumorphism</span>
+                                    <svg class="look-check" aria-hidden="true"><use href="#i-check"></use></svg>
+                                </label>
+                                <label class="look-option">
+                                    <input type="radio" name="look" value="clay" checked>
+                                    <span>Claymorphism</span>
+                                    <svg class="look-check" aria-hidden="true"><use href="#i-check"></use></svg>
+                                </label>
+                                <label class="look-option">
+                                    <input type="radio" name="look" value="glass">
+                                    <span>Liquid glass</span>
+                                    <svg class="look-check" aria-hidden="true"><use href="#i-check"></use></svg>
+                                </label>
+                            </fieldset>
+                        </div>
+                    </div>
+
+                    <button class="theme-switch" id="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
+                        <span class="theme-switch__thumb" aria-hidden="true"></span>
+                        <span class="theme-switch__option theme-switch__option--sun" aria-hidden="true"><svg><use href="#i-sun"></use></svg></span>
+                        <span class="theme-switch__option theme-switch__option--moon" aria-hidden="true"><svg><use href="#i-moon"></use></svg></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main id="main">
+            <div class="intro" id="top">
+                <aside class="announcement" id="announcement" aria-label="Announcement" hidden>
+                    <p id="announcement-text"></p>
+                </aside>
+
+                <section class="hero surface" aria-labelledby="hero-title">
+                    <div class="hero-copy">
+                        <h1 id="hero-title">Igor Irić.</h1>
+                        <p class="role">Senior Software Engineering Manager</p>
+                        <p class="org">Microsoft Czech Republic</p>
+                        <p class="tagline">Programming. Automation. Team leadership.</p>
+                        <div class="actions">
+                            <a class="button button--primary" href="#contact">
+                                Get in touch
+                                <svg aria-hidden="true"><use href="#i-arrow"></use></svg>
+                            </a>
+                            <a class="button" href="#about">About me</a>
+                        </div>
+                    </div>
+                    <figure class="portrait">
+                        <div class="portrait-frame">
+                            <img src="assets/img/DKF1.png" width="469" height="532" alt="Illustrated portrait of Igor Irić">
+                        </div>
+                    </figure>
+                </section>
+            </div>
+
+            <section class="section" id="about" aria-labelledby="about-title">
+                <h2 id="about-title">About</h2>
+                <div class="about-card surface">
+                    <div class="about-text">
+                        <p>I was born in Serbia and now live in the Czech Republic.</p>
+                        <p>I am an IT professional with experience in large corporations and international environments. My academic background is in mathematics and informatics. I bring strong analytical and troubleshooting skills, with a focus on programming, automation and AI, and several years of team leadership experience.</p>
+                    </div>
+                    <a class="button" href="assets/files/IRIC-CV-2021.pdf" download>
+                        <svg aria-hidden="true"><use href="#i-download"></use></svg>
+                        Download CV (PDF)
+                    </a>
+                </div>
+            </section>
+
+            <section class="section" id="expertise" aria-labelledby="expertise-title">
+                <h2 id="expertise-title">Expertise</h2>
+                <ul class="tiles">
+                    <li class="tile surface">
+                        <span class="tile-icon" aria-hidden="true"><svg><use href="#i-cloud"></use></svg></span>
+                        <span class="tile-text"><span class="tile-title">Microsoft Azure</span><span class="tile-meta">Cloud</span></span>
+                    </li>
+                    <li class="tile surface">
+                        <span class="tile-icon" aria-hidden="true"><svg><use href="#i-loop"></use></svg></span>
+                        <span class="tile-text"><span class="tile-title">Azure DevOps</span><span class="tile-meta">Delivery and automation</span></span>
+                    </li>
+                    <li class="tile surface">
+                        <span class="tile-icon" aria-hidden="true"><svg><use href="#i-terminal"></use></svg></span>
+                        <span class="tile-text"><span class="tile-title">PowerShell</span><span class="tile-meta">Scripting</span></span>
+                    </li>
+                    <li class="tile surface">
+                        <span class="tile-icon" aria-hidden="true"><svg><use href="#i-server"></use></svg></span>
+                        <span class="tile-text"><span class="tile-title">Windows &amp; Linux</span><span class="tile-meta">Servers</span></span>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="section" id="contact" aria-labelledby="contact-title">
+                <h2 id="contact-title">Contact</h2>
+                <div class="contact-card surface">
+                    <ul class="contact-links">
+                        <li>
+                            <a class="contact-link" href="mailto:iricigor@gmail.com">
+                                <span class="contact-icon" aria-hidden="true"><svg><use href="#i-mail"></use></svg></span>
+                                <span><strong>Email</strong><span class="contact-handle">iricigor@gmail.com</span></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="contact-link" href="https://linkedin.com/in/iricigor" target="_blank" rel="noopener">
+                                <span class="contact-icon" aria-hidden="true"><svg><use href="#i-linkedin"></use></svg></span>
+                                <span><strong>LinkedIn</strong><span class="contact-handle">in/iricigor</span></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="contact-link" href="https://github.com/iricigor" target="_blank" rel="noopener">
+                                <span class="contact-icon" aria-hidden="true"><svg><use href="#i-branch"></use></svg></span>
+                                <span><strong>GitHub</strong><span class="contact-handle">iricigor</span></span>
+                            </a>
+                        </li>
+                    </ul>
+                    <p class="contact-more">
+                        <span>Also on</span>
+                        <a href="https://stackoverflow.com/users/3425553" target="_blank" rel="noopener">Stack Overflow</a>
+                        <a href="https://en.wikipedia.org/wiki/User:Iricigor" target="_blank" rel="noopener">Wikipedia</a>
+                        <a href="https://twitter.com/iricigor" target="_blank" rel="noopener">X (Twitter)</a>
+                        <a href="https://outlook.office.com/host/1f8c20f5-d70f-4f8e-93e1-31d8fce0c8c9/1/504fde35-4b95-4951-aee4-14b7e325cf8c" target="_blank" rel="noopener">Microsoft (internal only)</a>
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <p>&copy; <span id="year">2026</span> Igor Irić</p>
+            <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>
+            <p><a href="#top">Back to top</a></p>
+        </footer>
+    </div>
+
+    <svg class="icon-sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></symbol>
+        <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.2a4.2 4.2 0 0 0 .5-8.4 6.2 6.2 0 0 0-11.8 1.3A3.6 3.6 0 0 0 7 18.5z"/></symbol>
+        <symbol id="i-cloud-sun" viewBox="0 0 24 24"><path d="M8 2.6v1.3M3.4 4.4l.9.9M1.8 8.9h1.3M12.6 4.4l-.9.9M5.3 11.2a3.3 3.3 0 0 1 5.6-3.5"/><path d="M9.2 20.5h8.6a3.6 3.6 0 0 0 .4-7.2 5.2 5.2 0 0 0-9.9 1.1 3.1 3.1 0 0 0 .9 6.1z"/></symbol>
+        <symbol id="i-cloud-moon" viewBox="0 0 24 24"><path d="M11.4 6.6A3.8 3.8 0 0 1 6 2.6a3.9 3.9 0 0 0-1.4 7.3"/><path d="M9.2 20.5h8.6a3.6 3.6 0 0 0 .4-7.2 5.2 5.2 0 0 0-9.9 1.1 3.1 3.1 0 0 0 .9 6.1z"/></symbol>
+        <symbol id="i-fog" viewBox="0 0 24 24"><path d="M6.4 11.5a5.8 5.8 0 0 1 11.2-1.4M3.5 14.5h17M5.5 18h13M8 21.5h8"/></symbol>
+        <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15h10.2a4.2 4.2 0 0 0 .5-8.4 6.2 6.2 0 0 0-11.8 1.3A3.6 3.6 0 0 0 7 15zM8.5 18.5l-1 2.5M12.5 18.5l-1 2.5M16.5 18.5l-1 2.5"/></symbol>
+        <symbol id="i-snow" viewBox="0 0 24 24"><path d="M7 15h10.2a4.2 4.2 0 0 0 .5-8.4 6.2 6.2 0 0 0-11.8 1.3A3.6 3.6 0 0 0 7 15z"/><path d="M8 19h.01M12 21h.01M16 19h.01" stroke-width="3"/></symbol>
+        <symbol id="i-storm" viewBox="0 0 24 24"><path d="M7 15h10.2a4.2 4.2 0 0 0 .5-8.4 6.2 6.2 0 0 0-11.8 1.3A3.6 3.6 0 0 0 7 15zM12.6 15.5l-2.2 3.4h3.2l-2.2 3.4"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+        <symbol id="i-loop" viewBox="0 0 24 24"><path d="M7 8a4 4 0 1 0 0 8c2.6 0 3.6-2 5-4s2.4-4 5-4a4 4 0 1 1 0 8c-2.6 0-3.6-2-5-4S9.6 8 7 8z"/></symbol>
+        <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M7.5 9.5l3 2.5-3 2.5M12.5 15h4"/></symbol>
+        <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="7" rx="2.2"/><rect x="4" y="13.5" width="16" height="7" rx="2.2"/><path d="M8 7h.01M8 17h.01" stroke-width="2.6"/></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></symbol>
+        <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V16M8 7.6h.01M12 16v-5.5M12 13a2.4 2.4 0 0 1 4.6-1V16"/></symbol>
+        <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.7v8.6M18 10.2a6 6 0 0 1-6 6H8.2"/></symbol>
+    </svg>
+</body>
+</html>
