@@ -2,6 +2,10 @@ igor.iric.online
 
 Static site files are in `$web` and are deployed by the Azure Static Web Apps workflow.
 
+All three HTML pages include Cloudflare Web Analytics for visitor tracking.
+Keep the analytics snippet before `</body>` when adding or updating pages.
+Their footers link to the Cloudflare analytics dashboard (requires Cloudflare access).
+
 The `/maps/` directory (`$web/maps/index.html`) lists published isometric maps.
 To add a map, add a card to that page with its verified public URL, place name,
 and country, plus a 960 x 600 WebP screenshot in `$web/maps/previews`.
