@@ -9,3 +9,15 @@ Previews are static captures of the live maps with interface panels hidden;
 refresh the corresponding image when a map changes. The directory uses green
 colors and the same display/body fonts as the map sites, without changing shared
 homepage styles. The homepage navigation intentionally does not link to this page.
+
+`index2.html` is a preview of the redesigned homepage, served at `/index2.html`
+alongside the current `index.html`. It reuses the existing portrait
+(`assets/img/DKF1.png`) and CV, with its own `assets/css/index2.css` and
+`assets/js/index2.js`. The hamburger menu switches between Neumorphism,
+Claymorphism and Liquid glass; the sun/moon switch toggles light and dark. Both
+choices are saved in `localStorage`. The header shows current Prague weather from
+[Open-Meteo](https://open-meteo.com/) (free, no key, attribution in the footer)
+and hides it if the request fails. A message banner shows the text of
+[this gist](https://gist.github.com/iricigor/65d01d962a99bd4da356c5c47a3b570c);
+edit the gist to change it, or empty it to hide the banner. GitHub may cache the
+raw gist for about five minutes.
