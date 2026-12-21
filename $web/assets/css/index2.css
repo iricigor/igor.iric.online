@@ -973,6 +973,12 @@ h2 {
     border-radius: var(--r-l);
 }
 
+.about-card .actions {
+    display: grid;
+    justify-self: start;
+    margin-top: 0;
+}
+
 .about-text {
     display: grid;
     gap: 1em;

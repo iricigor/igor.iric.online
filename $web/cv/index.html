@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-look="clay">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CV | Igor Irić</title>
+    <meta name="description" content="Igor Irić’s CV: engineering leadership at Microsoft, software development, cloud infrastructure, education and skills.">
+    <meta name="author" content="Igor Irić">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ebe7fb">
+
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/img/faviconicon.png">
+    <link rel="apple-touch-icon" href="../assets/img/DKF1.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+
+    <script>
+        (function () {
+            var root = document.documentElement;
+            try {
+                var theme = localStorage.getItem('ii-theme');
+                var look = localStorage.getItem('ii-look');
+                if (theme === 'light' || theme === 'dark') { root.setAttribute('data-theme', theme); }
+                if (look === 'neu' || look === 'clay' || look === 'glass') { root.setAttribute('data-look', look); }
+            } catch (e) { /* storage unavailable: keep defaults */ }
+        })();
+    </script>
+    <link href="../assets/css/index2.css" rel="stylesheet">
+    <link href="../assets/css/cv.css" rel="stylesheet">
+    <script src="../assets/js/index2.js" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="page">
+        <header class="site-header">
+            <div class="header-bar surface">
+                <a class="brand" href="../">Igor Irić</a>
+
+                <nav class="primary-nav" aria-label="Primary">
+                    <ul>
+                        <li><a href="#experience">Experience</a></li>
+                        <li><a href="#education">Education</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </nav>
+
+                <p class="weather" id="weather" hidden>
+                    <svg class="weather-icon" aria-hidden="true"><use id="weather-icon" href="#i-cloud"></use></svg>
+                    <span>Prague</span>
+                    <span class="weather-sep" aria-hidden="true">·</span>
+                    <span id="weather-condition" class="weather-condition"></span>
+                    <span class="weather-sep" aria-hidden="true">·</span>
+                    <span id="weather-temperature"></span>
+                </p>
+
+                <div class="header-tools">
+                    <div class="menu" id="menu">
+                        <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="Open menu">
+                            <span class="menu-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                        </button>
+                        <div class="menu-panel surface" id="menu-panel" hidden>
+                            <nav class="menu-sections" aria-label="Sections">
+                                <ul>
+                                    <li><a href="#experience">Experience</a></li>
+                                    <li><a href="#education">Education</a></li>
+                                    <li><a href="#contact">Contact</a></li>
+                                </ul>
+                            </nav>
+                            <fieldset class="look-picker">
+                                <legend>Style</legend>
+                                <label class="look-option">
+                                    <input type="radio" name="look" value="neu">
+                                    <span>Neumorphism</span>
+                                    <svg class="look-check" aria-hidden="true"><use href="#i-check"></use></svg>
+                                </label>
+                                <label class="look-option">
+                                    <input type="radio" name="look" value="clay" checked>
+                                    <span>Claymorphism</span>
+                                    <svg class="look-check" aria-hidden="true"><use href="#i-check"></use></svg>
+                                </label>
+                                <label class="look-option">
+                                    <input type="radio" name="look" value="glass">
+                                    <span>Liquid glass</span>
+                                    <svg class="look-check" aria-hidden="true"><use href="#i-check"></use></svg>
+                                </label>
+                            </fieldset>
+                        </div>
+                    </div>
+
+                    <button class="theme-switch" id="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
+                        <span class="theme-switch__thumb" aria-hidden="true"></span>
+                        <span class="theme-switch__option theme-switch__option--sun" aria-hidden="true"><svg><use href="#i-sun"></use></svg></span>
+                        <span class="theme-switch__option theme-switch__option--moon" aria-hidden="true"><svg><use href="#i-moon"></use></svg></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main id="main">
+            <div class="intro" id="top">
+                <aside class="announcement" id="announcement" aria-label="Announcement" hidden>
+                    <p id="announcement-text"></p>
+                </aside>
+
+                <section class="about-card surface" aria-labelledby="cv-title">
+                    <div>
+                        <h1 id="cv-title">Igor Irić</h1>
+                        <p class="role">Senior Software Engineering Manager</p>
+                        <p class="org">Microsoft · Prague, Czechia</p>
+                        <p class="cv-summary">I lead a team of eight engineers at Microsoft. We build the infrastructure that runs AI models for Microsoft 365 Copilot and automate deployments across clouds. I also write C# and PowerShell tools and coach engineers as they grow into new roles.</p>
+                    </div>
+                    <a class="button button--primary" href="../assets/files/IRIC-CV-2026.pdf" download>
+                        <svg aria-hidden="true"><use href="#i-download"></use></svg>
+                        Download CV (PDF)
+                    </a>
+                </section>
+            </div>
+
+            <section class="section" id="experience" aria-labelledby="experience-title">
+                <h2 id="experience-title">Experience</h2>
+                <div class="cv-sheet experience-list surface">
+                    <details>
+                        <summary>
+                            <h3>Microsoft <span>Prague, Czechia</span> <span>Aug 2017 – present</span></h3>
+                        </summary>
+                        <div>
+                            <h4>Senior Software Engineering Manager</h4>
+                            <p class="dates">July 2023 – present</p>
+                            <p>I set technical direction and oversee delivery, security and career development. My team expands sovereign cloud services, manages the lifecycle of large language models and brings Copilot features to different clouds. We build AI agents to monitor services, investigate incidents and resolve problems.</p>
+
+                            <h4>Senior Software Engineer</h4>
+                            <p class="dates">September 2020 – July 2023</p>
+                            <p>I built tools to discover services, map dependencies and monitor compliance automatically. I also led work on GDPR compliance, cloud costs and integrating machine learning infrastructure.</p>
+
+                            <h4>Software Engineer</h4>
+                            <p class="dates">January 2020 – August 2020</p>
+                            <p>I developed native components for a service that let Microsoft engineers work with enterprise data on Linux. I designed and implemented the testing strategy for the service.</p>
+
+                            <h4>Skype SRE</h4>
+                            <p class="dates">August 2017 – December 2019</p>
+                            <p>I worked on site reliability for Skype using Azure, Azure DevOps pipelines, PowerShell, C#, Debian, Chef and Bash.</p>
+                            <p class="site-links"><a href="https://www.microsoft.com/en-us/about">About Microsoft</a></p>
+                        </div>
+                    </details>
+                    <details>
+                        <summary>
+                            <h3>HCL Technologies - Novartis <span>Prague, Czechia</span> <span>Mar 2017 – Jul 2017</span></h3>
+                        </summary>
+                        <div>
+                            <h4>Senior Engineer</h4>
+                            <p class="dates">March 2017 – July 2017</p>
+                            <p>As a third-level file services administrator at Novartis, I managed Windows and NetApp file shares, supported migrations to global data centers and OneDrive for Business, and built a tool for requesting file access.</p>
+                            <p class="site-links">
+                                <a href="https://www.hcltech.com/geo-presence/czech-republic">HCLTech Czech Republic</a>
+                                <a href="https://www.novartis.com/">Novartis</a>
+                                <a href="https://web.archive.org/web/20170302204939/https://www.novartis.com/">Novartis (2017 archive)</a>
+                            </p>
+                        </div>
+                    </details>
+                    <details>
+                        <summary>
+                            <h3>Honeywell <span>Brno, Czechia</span> <span>Oct 2015 – Feb 2017</span></h3>
+                        </summary>
+                        <div>
+                            <h4>Azure Cloud / Windows Server Administrator</h4>
+                            <p class="dates">October 2015 – February 2017</p>
+                            <p>I automated Azure deployments with PowerShell, from Windows and Linux virtual machines to networking, storage and load balancers. I also designed shared networks and access controls for multiple teams.</p>
+                            <p class="site-links"><a href="https://www.honeywell.com/us/en/company/about-us">About Honeywell</a></p>
+                        </div>
+                    </details>
+                    <details>
+                        <summary>
+                            <h3>PPG Industries <span>Brno, Czechia</span> <span>Feb 2014 – Sep 2015</span></h3>
+                        </summary>
+                        <div>
+                            <h4>DFS Project Technical Lead / Enrolment Officer</h4>
+                            <p class="dates">February 2014 – September 2015</p>
+                            <p>I led technical work to standardize file server security across roughly 70 European Active Directory sites and more than 100 servers serving about 10,000 people. I also managed access to enterprise systems.</p>
+                            <p class="site-links"><a href="https://web.archive.org/web/20140201011352/http://www.ppg.com/en/Pages/home.aspx">PPG Industries (2014 archive)</a></p>
+                        </div>
+                    </details>
+                    <details>
+                        <summary>
+                            <h3>IBM DC Brno <span>Brno, Czechia</span> <span>Nov 2007 – Jan 2014</span></h3>
+                        </summary>
+                        <div>
+                            <h4>WIntel Third-Level Specialist</h4>
+                            <p class="dates">July 2013 – January 2014</p>
+                            <p>I diagnosed complex Windows Server issues and helped architects plan changes to distributed infrastructure.</p>
+                            <h4>Windows Second-Level Technical Focal Point</h4>
+                            <p class="dates">January 2011 – June 2013</p>
+                            <p>I led 10–15 engineers, coordinated on-call rotations and escalations, interviewed candidates and evaluated team members.</p>
+                            <h4>Windows Second-Level System Administrator</h4>
+                            <p class="dates">November 2007 – December 2010</p>
+                            <p>I joined IBM’s Brno data center through NATEK, which employed me from November 2007 to June 2012.</p>
+                            <p class="site-links">
+                                <a href="https://www.ibm.com/us-en">IBM</a>
+                                <a href="https://web.archive.org/web/20071111074818/http://www.natek.eu/">NATEK (2007 archive)</a>
+                            </p>
+                        </div>
+                    </details>
+                    <details>
+                        <summary>
+                            <h3>Visaris <span>Belgrade, Serbia</span> <span>Oct 2006 – Oct 2007</span></h3>
+                        </summary>
+                        <div>
+                            <h4>Customer Support Specialist</h4>
+                            <p class="dates">October 2006 – October 2007</p>
+                            <p>I supported LabIS, a laboratory information system for hospitals and factories, wrote SQL and administered databases.</p>
+                            <p class="site-links">
+                                <a href="https://web.archive.org/web/20051025223656/http://www.visaris.co.yu/">Visaris (2005 archive)</a>
+                                <a href="https://visaris.com/portfolio_page/labis/">LabIS</a>
+                            </p>
+                        </div>
+                    </details>
+                    <details>
+                        <summary>
+                            <h3>Earlier roles <span>Belgrade, Serbia</span> <span>Mar 1999 – Sep 2006</span></h3>
+                        </summary>
+                        <div>
+                            <h4>Ministry of Labour · LAN/WAN Engineer and System Administrator</h4>
+                            <p class="dates">April 2004 – September 2006</p>
+                            <p>I designed and maintained the Serbian Labour Inspection network, connecting more than 200 hosts across 30 locations in 25 towns.</p>
+                            <p class="site-links"><a href="https://web.archive.org/web/20060606011147/http://www.minrzs.sr.gov.yu/">Serbian Ministry of Labour (2006 archive)</a></p>
+
+                            <h4>International Labour Organization · IT Support Consultant</h4>
+                            <p class="dates">April 2004 – January 2006</p>
+                            <p>I provided part-time technical support and taught computer skills to 400 labour inspectors across Serbia.</p>
+                            <p class="site-links"><a href="https://www.ilo.org/regions-and-countries/europe-and-central-asia/serbia">ILO in Serbia</a></p>
+
+                            <h4>UNDP · IT Consultant</h4>
+                            <p class="dates">September 2003 – March 2004</p>
+                            <p>I organized IT services for the Ministry of Labour and planned the Labour Inspection network.</p>
+                            <p class="site-links"><a href="https://web.archive.org/web/20040318171519/http://www.undp.org.yu/">UNDP Serbia and Montenegro (2004 archive)</a></p>
+
+                            <h4>Info-Clair · Programmer</h4>
+                            <p class="dates">November 2002 – December 2003</p>
+                            <p>I built two Windows applications in Delphi for a school’s finance department, one for space rentals and one for student meals.</p>
+
+                            <h4>Guidance AD · Microsoft Office Teacher</h4>
+                            <p class="dates">January 2003 – June 2003</p>
+                            <p>I taught Microsoft Office to clients of this Microsoft Certified Gold Partner.</p>
+                            <p class="site-links"><a href="https://web.archive.org/web/20030329082315/http://www.guidance.co.yu/">Guidance AD (2003 archive)</a></p>
+
+                            <h4>Managers’ Association of Serbia · IT Support Specialist</h4>
+                            <p class="dates">February 2001 – December 2001</p>
+                            <p>I provided freelance IT support to the association.</p>
+                            <p class="site-links"><a href="https://umsrb.org/">Managers’ Association of Serbia</a></p>
+
+                            <h4>AIC Srbija · System Administrator and Chief Programmer</h4>
+                            <p class="dates">March 1999 – October 2000</p>
+                            <p>I maintained systems at the Academic Information Center of Serbia, then moved into database programming with Delphi and ASP.</p>
+                            <p class="site-links">
+                                <a href="https://web.archive.org/web/20000817182843/http://english.aic.org.yu/">AIC Srbija (2000 archive)</a>
+                                <a href="https://web.archive.org/web/20010428150033/http://www.mnt-poslovniprogrami.org.yu/data/ulaz.htm">Business programs database (2001 archive)</a>
+                            </p>
+                        </div>
+                    </details>
+                </div>
+            </section>
+
+            <section class="section" id="education" aria-labelledby="education-title">
+                <h2 id="education-title">Education &amp; skills</h2>
+                <div class="cv-sheet surface">
+                    <article>
+                        <h3>Education</h3>
+                        <div>
+                            <h4>Mathematics and Informatics</h4>
+                            <p class="dates">1995 – 2000</p>
+                            <p>Undergraduate studies (apsolvent), Faculty of Mathematics, University of Belgrade.</p>
+                        </div>
+                    </article>
+                    <article>
+                        <h3>Training &amp; certifications</h3>
+                        <div>
+                            <p>Microsoft Certified Systems Administrator, Management Excellence at Microsoft: Model, Coach, Care, and SkillUp AI: Agent Speed Skills.</p>
+                            <p>Additional training in advanced PowerShell scripting, Windows Server 2012, StorSimple, Symantec Veritas, VMware ESX and BASIC programming.</p>
+                        </div>
+                    </article>
+                    <article>
+                        <h3>Skills</h3>
+                        <p>Team coaching, Windows Server, Linux, Azure architecture, C#, PowerShell, deployment automation and AI agents.</p>
+                    </article>
+                    <article>
+                        <h3>Languages</h3>
+                        <p>Serbian (native or bilingual), English, Croatian and Bosnian (professional working proficiency), Czech (limited working proficiency).</p>
+                    </article>
+                    <article>
+                        <h3>Honors &amp; awards</h3>
+                        <p>Client First Recognition, Employee of the Month, Best Young Programmer in Yugoslavia, Best High School Programmer in Serbia and Best High School Mathematician in Serbia.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="section" id="contact" aria-labelledby="contact-title">
+                <h2 id="contact-title">Contact</h2>
+                <div class="contact-card surface">
+                    <ul class="contact-links">
+                        <li>
+                            <a class="contact-link" href="mailto:iricigor@gmail.com">
+                                <span class="contact-icon" aria-hidden="true"><svg><use href="#i-mail"></use></svg></span>
+                                <span><strong>Email</strong><span class="contact-handle">iricigor@gmail.com</span></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="contact-link" href="https://linkedin.com/in/iricigor" target="_blank" rel="noopener">
+                                <span class="contact-icon" aria-hidden="true"><svg><use href="#i-linkedin"></use></svg></span>
+                                <span><strong>LinkedIn</strong><span class="contact-handle">in/iricigor</span></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="contact-link" href="https://github.com/iricigor" target="_blank" rel="noopener">
+                                <span class="contact-icon" aria-hidden="true"><svg><use href="#i-branch"></use></svg></span>
+                                <span><strong>GitHub</strong><span class="contact-handle">iricigor</span></span>
+                            </a>
+                        </li>
+                    </ul>
+                    <p class="contact-more">
+                        <span>Also on</span>
+                        <a href="https://stackoverflow.com/users/3425553" target="_blank" rel="noopener">Stack Overflow</a>
+                        <a href="https://en.wikipedia.org/wiki/User:Iricigor" target="_blank" rel="noopener">Wikipedia</a>
+                        <a href="https://twitter.com/iricigor" target="_blank" rel="noopener">X (Twitter)</a>
+                        <a href="https://outlook.office.com/host/1f8c20f5-d70f-4f8e-93e1-31d8fce0c8c9/1/504fde35-4b95-4951-aee4-14b7e325cf8c" target="_blank" rel="noopener">Microsoft (internal only)</a>
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <p>&copy; <span id="year">2026</span> Igor Irić</p>
+            <p>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>
+            <p><a href="#top">Back to top</a></p>
+            <p><a href="https://dash.cloudflare.com/1124d4e70d3fd5a537ba9346946589b6/web-analytics/overview?siteTag~in=ac94dc6e392e44d5a382806b0ea22e85&amp;excludeBots=Yes" target="_blank" rel="noopener">Analytics dashboard</a></p>
+        </footer>
+    </div>
+
+    <svg class="icon-sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></symbol>
+        <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.2a4.2 4.2 0 0 0 .5-8.4 6.2 6.2 0 0 0-11.8 1.3A3.6 3.6 0 0 0 7 18.5z"/></symbol>
+        <symbol id="i-cloud-sun" viewBox="0 0 24 24"><path d="M8 2.6v1.3M3.4 4.4l.9.9M1.8 8.9h1.3M12.6 4.4l-.9.9M5.3 11.2a3.3 3.3 0 0 1 5.6-3.5"/><path d="M9.2 20.5h8.6a3.6 3.6 0 0 0 .4-7.2 5.2 5.2 0 0 0-9.9 1.1 3.1 3.1 0 0 0 .9 6.1z"/></symbol>
+        <symbol id="i-cloud-moon" viewBox="0 0 24 24"><path d="M11.4 6.6A3.8 3.8 0 0 1 6 2.6a3.9 3.9 0 0 0-1.4 7.3"/><path d="M9.2 20.5h8.6a3.6 3.6 0 0 0 .4-7.2 5.2 5.2 0 0 0-9.9 1.1 3.1 3.1 0 0 0 .9 6.1z"/></symbol>
+        <symbol id="i-fog" viewBox="0 0 24 24"><path d="M6.4 11.5a5.8 5.8 0 0 1 11.2-1.4M3.5 14.5h17M5.5 18h13M8 21.5h8"/></symbol>
+        <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15h10.2a4.2 4.2 0 0 0 .5-8.4 6.2 6.2 0 0 0-11.8 1.3A3.6 3.6 0 0 0 7 15zM8.5 18.5l-1 2.5M12.5 18.5l-1 2.5M16.5 18.5l-1 2.5"/></symbol>
+        <symbol id="i-snow" viewBox="0 0 24 24"><path d="M7 15h10.2a4.2 4.2 0 0 0 .5-8.4 6.2 6.2 0 0 0-11.8 1.3A3.6 3.6 0 0 0 7 15z"/><path d="M8 19h.01M12 21h.01M16 19h.01" stroke-width="3"/></symbol>
+        <symbol id="i-storm" viewBox="0 0 24 24"><path d="M7 15h10.2a4.2 4.2 0 0 0 .5-8.4 6.2 6.2 0 0 0-11.8 1.3A3.6 3.6 0 0 0 7 15zM12.6 15.5l-2.2 3.4h3.2l-2.2 3.4"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></symbol>
+        <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V16M8 7.6h.01M12 16v-5.5M12 13a2.4 2.4 0 0 1 4.6-1V16"/></symbol>
+        <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.7v8.6M18 10.2a6 6 0 0 1-6 6H8.2"/></symbol>
+    </svg>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2489dc3543134474a4cf505719e2b08a"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

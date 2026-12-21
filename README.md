@@ -2,9 +2,15 @@ igor.iric.online
 
 Static site files are in `$web` and are deployed by the Azure Static Web Apps workflow.
 
-All three HTML pages include Cloudflare Web Analytics for visitor tracking.
+All HTML pages include Cloudflare Web Analytics for visitor tracking.
 Keep the analytics snippet before `</body>` when adding or updating pages.
 Their footers link to the Cloudflare analytics dashboard (requires Cloudflare access).
+
+The `/cv/` page (`$web/cv/index.html`) summarizes `$web/assets/files/IRIC-CV-2026.pdf`.
+When replacing the PDF, update the HTML summary and both download links.
+The CV shares the homepage styles and scripts, with layout rules in `$web/assets/css/cv.css`.
+Experience rows use native `details` elements and start closed. Keep the
+archive year in the link text for historical employer websites.
 
 The `/maps/` directory (`$web/maps/index.html`) lists published isometric maps.
 To add a map, add a card to that page with its verified public URL, place name,

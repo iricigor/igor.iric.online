@@ -1,0 +1,131 @@
+.cv-summary {
+    margin-top: 1.25rem;
+    max-width: 68ch;
+    color: var(--ink-soft);
+}
+
+.cv-sheet {
+    padding: clamp(26px, 4.4vw, 52px);
+    border-radius: var(--r-l);
+    color: var(--ink-soft);
+}
+
+.experience-list {
+    padding-block: clamp(8px, 1.5vw, 20px);
+}
+
+.experience-list > details + details {
+    border-top: 1px solid var(--line);
+}
+
+.experience-list > details > summary {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1.25rem;
+    cursor: pointer;
+}
+
+.experience-list > details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.experience-list > details > summary::after {
+    content: "";
+    flex: none;
+    width: .65rem;
+    height: .65rem;
+    border: solid var(--accent-text);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.experience-list > details[open] > summary::after {
+    transform: rotate(225deg);
+}
+
+.experience-list summary h3 {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: .25rem 1rem;
+    align-items: baseline;
+}
+
+.experience-list summary:hover h3 {
+    color: var(--ink);
+}
+
+.experience-list details > div {
+    max-width: 72ch;
+    padding-bottom: 2rem;
+}
+
+.site-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    color: var(--accent-text);
+    font-weight: 700;
+    text-underline-offset: .2em;
+}
+
+.site-links a:hover {
+    color: var(--ink);
+}
+
+.cv-sheet article {
+    display: grid;
+    grid-template-columns: 1fr 2.4fr;
+    gap: 1rem clamp(28px, 4vw, 56px);
+}
+
+.cv-sheet article + article {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+}
+
+.cv-sheet h3,
+.cv-sheet h4 {
+    margin: 0;
+    font-weight: 800;
+    line-height: 1.3;
+    text-wrap: balance;
+}
+
+.cv-sheet h3 {
+    color: var(--accent-text);
+    font-size: 1.375rem;
+}
+
+.cv-sheet h4 {
+    color: var(--ink);
+    font-size: 1.1875rem;
+}
+
+.cv-sheet p + h4 {
+    margin-top: 1.75rem;
+}
+
+.cv-sheet h3 span,
+.cv-sheet .dates {
+    color: var(--muted);
+    font-size: .9375rem;
+    font-weight: 700;
+}
+
+.cv-sheet .dates {
+    margin-top: .25rem;
+}
+
+.cv-sheet p + p {
+    margin-top: .625rem;
+}
+
+@media (max-width: 760px) {
+    .experience-list summary h3,
+    .cv-sheet article {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
