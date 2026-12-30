@@ -21,6 +21,7 @@
           <div class="plot-controls animation-controls">
             <label class="toggle"><input id="d3-s-enabled" type="checkbox" role="switch" checked aria-label="Enable discriminant animation"><span class="toggle-track"></span></label>
             <label for="d3-s">Discriminant</label>
+            <button type="button" class="reset" id="d3-play">Play</button>
             <div class="u-track">
               <input id="d3-s" type="range" min="-2" max="2" step="0.01" value="1">
               <div class="u-rail">
@@ -33,7 +34,6 @@
               </div>
               <div class="u-center">
                 <output id="d3-value" for="d3-s">+1.00</output>
-                <button type="button" class="reset" id="d3-play">Play</button>
               </div>
             </div>
           </div>
@@ -48,9 +48,9 @@
           <div class="plot-controls animation-controls">
             <label class="toggle"><input id="d3-k-enabled" type="checkbox" role="switch" checked aria-label="Enable cross section"><span class="toggle-track"></span></label>
             <label for="d3-k">Cross section</label>
+            <button type="button" class="reset" id="d3-k-play">Play</button>
             <div class="range-track"><input id="d3-k" type="range" min="-2.5" max="2.5" step="0.01" value="0.5"></div>
             <output id="d3-k-value" for="d3-k">+0.50</output>
-            <button type="button" class="reset" id="d3-k-play">Play</button>
           </div>
           <div class="cross-caption" id="d3-k-caption">
             <fieldset class="axis-switch">

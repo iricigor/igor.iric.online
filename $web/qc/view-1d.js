@@ -12,9 +12,9 @@
         <div class="sub-card">
           <div class="plot-controls slider-controls">
             <label for="d1-k">Value of k</label>
+            <button type="button" class="reset" id="d1-play">Play</button>
             <div class="range-track"><input id="d1-k" type="range" min="-1" max="1" step="0.01" value="1"></div>
             <output id="d1-value" for="d1-k">+1.00</output>
-            <button type="button" class="reset" id="d1-play">Play</button>
           </div>
           <div class="animation-caption">
             <div class="stops" aria-hidden="true"><span>&minus;1 / Empty</span><span>0 / Double</span><span>+1 / Two</span></div>

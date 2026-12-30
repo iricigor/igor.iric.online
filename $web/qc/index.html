@@ -135,6 +135,7 @@
             <span class="toggle-track"></span>
           </label>
           <label for="discriminant">Discriminant</label>
+          <button type="button" class="reset" id="play" aria-label="Play discriminant animation">Play</button>
                     <div class="u-track">
                       <!-- Slider position s runs -2..2: the top edge is Δ = s, each leg maps 0..1 to |Δ| = 1..∞. -->
                       <input id="discriminant" type="range" min="-2" max="2" step="0.01" value="-1" aria-describedby="discriminant-help">
@@ -148,7 +149,6 @@
                       </div>
                       <div class="u-center">
                         <output id="discriminant-value" for="discriminant">&minus;1.00</output>
-                        <button type="button" class="reset" id="play" aria-label="Play discriminant animation">Play</button>
                       </div>
                     </div>
         </div>
@@ -172,9 +172,9 @@
             <span class="toggle-track"></span>
           </label>
           <label for="cross-section">Cross section</label>
+          <button type="button" class="reset" id="cross-play" aria-label="Play cross-section animation">Play</button>
           <div class="range-track"><input id="cross-section" type="range" min="-3" max="3" step="0.01" value="-3" aria-describedby="cross-help cross-status"></div>
           <output id="cross-value" for="cross-section">&minus;3.00</output>
-          <button type="button" class="reset" id="cross-play" aria-label="Play cross-section animation">Play</button>
         </div>
         <div class="cross-caption" id="cross-caption">
           <div class="cross-options">
