@@ -6,6 +6,9 @@ All HTML pages include Cloudflare Web Analytics for visitor tracking.
 Keep the analytics snippet before `</body>` when adding or updating pages.
 Their footers link to the Cloudflare analytics dashboard (requires Cloudflare access).
 
+In `/qc/`, the 2+1D and 3+1D Moment in time sliders briefly pause at
+-1, 0, and +1 while dragging or playing. Other slice sliders retain their zero-only stop.
+
 The `/cv/` page (`$web/cv/index.html`) summarizes `$web/assets/files/IRIC-CV-2026.pdf`.
 When replacing the PDF, update the HTML summary and both download links.
 The CV shares the homepage styles and scripts, with layout rules in `$web/assets/css/cv.css`.
