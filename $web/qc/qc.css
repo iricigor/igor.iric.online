@@ -34,6 +34,8 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 #app-menu:popover-open { display: grid; gap: 2px; }
 .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 8px 10px; border-radius: 10px; font-size: 13px; cursor: pointer; }
 .menu-row:hover { background: var(--hover); }
+button.menu-row { width: 100%; border: 0; background: transparent; color: inherit; text-align: left; }
+button.menu-row:hover { background: var(--hover); }
 a.menu-row { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: var(--ink); text-decoration: none; }
 .no-portraits .portraits { display: none; }
 .dimensions { display: flex; gap: 2px; margin-right: auto; padding: 2px; border: 1px solid var(--stroke); border-radius: 14px; }

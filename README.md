@@ -32,6 +32,7 @@ Run the focused localization checks with `node --test tests\qc-i18n.test.cjs`.
 The QC page shows a compact latest-comment preview above the footer. Clicking it
 opens GraphComment in a modal drawer sliding in from the right; the close button,
 Escape, or clicking the backdrop dismisses it. The full embed loads on first open.
+The hamburger menu's "Leave a comment" action opens the same drawer.
 It uses the public shortname `Igor-Iric-QC`. Configuration is in `$web/qc/comments.js`.
 The preview displays approved public comments as plain text, capped at 240
 characters, using GraphComment's site-wide recent-comments widget endpoint.

@@ -50,12 +50,17 @@
   window.qcI18n.translateDOM(latestText);
   loadLatestComment();
 
-  document.getElementById('comments-open').addEventListener('click', () => {
+  const openDiscussion = () => {
     drawer.showModal();
     if (!started) {
       started = true;
       loadDiscussion();
     }
+  };
+  document.getElementById('comments-open').addEventListener('click', openDiscussion);
+  document.getElementById('comments-menu-open').addEventListener('click', () => {
+    document.getElementById('app-menu').hidePopover();
+    openDiscussion();
   });
   document.getElementById('comments-close').addEventListener('click', () => drawer.close());
   drawer.addEventListener('click', event => {

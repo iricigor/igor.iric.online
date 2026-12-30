@@ -8,7 +8,7 @@ const source = readFileSync(join(__dirname, '..', '$web', 'qc', 'comments.js'), 
 
 function fixture(comments = []) {
   const elements = new Map();
-  for (const id of ['comments-status', 'comments-open', 'comments-close', 'comments-drawer', 'latest-comment-text', 'latest-comment-author']) {
+  for (const id of ['comments-status', 'comments-open', 'comments-menu-open', 'app-menu', 'comments-close', 'comments-drawer', 'latest-comment-text', 'latest-comment-author']) {
     const attributes = new Map();
     elements.set(id, {
       hidden: false, textContent: '', listeners: {},
@@ -18,6 +18,7 @@ function fixture(comments = []) {
       getAttribute: name => attributes.get(name),
       showModal() { this.open = true; },
       close() { this.open = false; },
+      hidePopover() { this.popoverHidden = true; },
       getBoundingClientRect: () => ({ left: 500, right: 1000, top: 0, bottom: 800 })
     });
   }
@@ -97,6 +98,18 @@ test('shows a localized notice for blocked scripts and missing initialization', 
     assert.equal(f.translated, true);
     assert.equal(f.cleared, true);
   }
+});
+
+test('opens the same drawer from the hamburger menu and closes the popover', () => {
+  const f = fixture();
+  f.elements.get('comments-menu-open').listeners.click();
+  assert.equal(f.elements.get('app-menu').popoverHidden, true);
+  assert.equal(f.drawer.open, true);
+  assert.equal(f.scripts.length, 1);
+  f.elements.get('comments-close').listeners.click();
+  f.open();
+  assert.equal(f.drawer.open, true);
+  assert.equal(f.scripts.length, 1);
 });
 
 test('reports an unresponsive embed and clears the notice if it eventually loads', () => {

@@ -5,6 +5,7 @@
     ['Language', 'Jezik', 'Jazyk'],
     ['Comments', 'Komentari', 'Komentáře'],
     ['Close comments', 'Zatvori komentare', 'Zavřít komentáře'],
+    ['Leave a comment', 'Ostavite komentar', 'Napsat komentář'],
     ['Read and comment →', 'Čitaj i komentariši →', 'Číst a komentovat →'],
     ['Loading the latest comment...', 'Učitavanje najnovijeg komentara...', 'Načítání nejnovějšího komentáře...'],
     ['No comments yet. Start the discussion.', 'Još nema komentara. Započnite diskusiju.', 'Zatím žádné komentáře. Začněte diskuzi.'],
