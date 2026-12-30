@@ -269,7 +269,7 @@ summary { cursor: pointer; }
 }
 .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) > .panel-body { gap: 10px; padding-top: 8px; padding-bottom: 4px; }
 .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) > .sidebar-heading { padding-block: 7px 4px; }
-.reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .curve { padding-block: 9px 3px; }
+.reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .curve { padding-block: 14px 8px; }
 .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .formula { margin: 0; line-height: 1.2; }
 .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .description { font-size: 10px; line-height: 1.2; margin: 2px 0 0; max-height: 1.2em; opacity: 1; }
 .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .degenerate-disclosure { margin-bottom: 7px; }
@@ -339,7 +339,7 @@ body:has(#comments-drawer[open]) { overflow: hidden; }
   .reference-panel:is([data-view="3d"], [data-view="4d"]) .formula { font-size: 18px; margin: 0; }
   .reference-panel:is([data-view="3d"], [data-view="4d"]) .description { line-height: 1.35; }
   .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) > .panel-body { gap: 9px; }
-  .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .curve { padding-block: 8px 2px; }
+  .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .curve { padding-block: 13px 7px; }
   .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .formula { font-size: 18px; }
 }
 @media (max-width: 780px) { .reference-panel > .panel-body { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
