@@ -17,6 +17,19 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .brand-title { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .01em; }
 .mark { background: var(--ink); color: var(--paper); padding: 4px 10px; border-radius: 10px; font-family: var(--text-font); font-size: 18px; line-height: 24px; font-weight: 700; }
 .header-actions { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+.language-picker { position: relative; }
+#language-flag { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.language-picker select { max-width: 180px; padding: 5px 8px 5px 34px; border: 1px solid var(--stroke); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 12px; cursor: pointer; }
+.language-picker img { width: 18px; height: 12px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px var(--stroke); }
+@supports (appearance: base-select) {
+  #language, #language::picker(select) { appearance: base-select; }
+  #language-flag { display: none; }
+  #language { padding-left: 8px; }
+  #language selectedcontent, #language option { display: flex; align-items: center; gap: 8px; }
+  #language::picker(select) { margin-top: 4px; padding: 4px; border: 1px solid var(--stroke); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow4); }
+  #language option { padding: 6px 8px; border-radius: 6px; font-size: 12px; }
+  #language option:hover, #language option:checked { background: var(--hover); }
+}
 #app-menu { position: fixed; inset: auto; margin: 0; min-width: 230px; padding: 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow8); }
 #app-menu:popover-open { display: grid; gap: 2px; }
 .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 8px 10px; border-radius: 10px; font-size: 13px; cursor: pointer; }
@@ -107,7 +120,7 @@ output { font-size: 12px; font-variant-numeric: tabular-nums; min-width: 34px; }
 .range-track input { position: relative; z-index: 1; }
 .range-track::before { content: ''; position: absolute; left: 50%; top: 0; height: 24px; border-left: 1px solid var(--axis); }
 .range-track::after { content: '0'; position: absolute; top: 25px; left: 50%; transform: translateX(-50%); font-size: 10px; line-height: 1; color: var(--muted); white-space: nowrap; }
-.range-track.zero-held::after { content: '0 / hold'; color: var(--ink); }
+.range-track.zero-held::after { content: var(--hold-label, '0 / hold'); color: var(--ink); }
 .u-track { grid-column: 1 / -1; grid-row: 2; position: relative; height: 106px; cursor: pointer; touch-action: none; user-select: none; }
 .u-track input[type="range"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .u-rail { position: absolute; left: 14px; right: 14px; top: 10px; height: 76px; }
@@ -125,7 +138,7 @@ output { font-size: 12px; font-variant-numeric: tabular-nums; min-width: 34px; }
 .u-track:hover input:enabled ~ .u-rail .u-thumb { border-width: 2px; }
 .u-track input:focus-visible ~ .u-rail .u-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
 .u-track.zero-held .u-zero { color: var(--ink); }
-.u-track.zero-held .u-zero::after { content: ' / hold'; }
+.u-track.zero-held .u-zero::after { content: var(--hold-suffix, ' / hold'); }
 .u-center { position: absolute; left: 50%; top: 36px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; cursor: default; }
 /* Play, Pause and Replay are round icon buttons; the text stays as the accessible name. */
 button[id$="play"] { width: 32px; height: 32px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 0; }

@@ -1,5 +1,6 @@
 // The default view. Its markup and texts are in index.html.
 (() => {
+  const { t: translate, intersections } = window.qcI18n;
   const { sample, element, arrowHead, realRoots, formatDelta, bindZeroDetent, bindUTrack } = window.qcCore;
   const extent = document.getElementById('extent');
   const discriminant = document.getElementById('discriminant');
@@ -59,7 +60,7 @@
     const bottom = sample(-range, range, x => [x, -Math.sqrt(1 + x*x)]);
     document.getElementById('hyperbola').setAttribute('d', path(top, range) + ' ' + path(bottom, range));
     document.getElementById('extent-value').textContent = '\u00b1' + range;
-    extent.setAttribute('aria-valuetext', `From minus ${range} to plus ${range} on both axes`);
+    extent.setAttribute('aria-valuetext', translate('From minus {range} to plus {range} on both axes', { range }));
     crossSection.min = -range;
     crossSection.max = range;
     crossSection.value = crossPosition(range).toFixed(2);
@@ -100,7 +101,7 @@
       segments.push(path(right, range), path(left, range));
     }
     const infinite = Math.abs(delta) === Infinity;
-    const type = infinite ? 'Parallel lines (limit)' : delta === 1 ? 'Circle' : delta > 0 ? 'Ellipse' : delta === 0 ? 'Parabola' : 'Hyperbola';
+    const type = translate(infinite ? 'Parallel lines (limit)' : delta === 1 ? 'Circle' : delta > 0 ? 'Ellipse' : delta === 0 ? 'Parabola' : 'Hyperbola');
     const color = infinite ? 'var(--ink)' : delta > 0 ? 'var(--circle)' : delta === 0 ? 'var(--parabola)' : 'var(--hyperbola)';
     const thumb = document.querySelector('.u-thumb');
     thumb.style.left = `${Math.min(100, Math.max(0, (s + 1) * 50))}%`;
@@ -111,11 +112,11 @@
     morph.setAttribute('d', segments.join(' '));
     morph.setAttribute('stroke', color);
     const formatted = formatDelta(delta);
-    document.getElementById('discriminant-value').textContent = discriminantEnabled.checked ? formatted : 'Off';
+    document.getElementById('discriminant-value').textContent = discriminantEnabled.checked ? formatted : translate('Off');
     const status = document.getElementById('current-type');
     status.textContent = `${type} \u00b7 \u0394 = ${formatted}`;
     status.style.setProperty('--active-color', color);
-    discriminant.setAttribute('aria-valuetext', `Discriminant ${formatted}, ${type}`);
+    discriminant.setAttribute('aria-valuetext', translate('Discriminant {value}, {type}', { value: formatted, type }));
     let equation;
     if (infinite) equation = 'y\u00b2 = 1';
     else if (outer) {
@@ -137,8 +138,8 @@
     if (!crossEnabled.checked) {
       markers.replaceChildren();
       drawProjectionPoints([], Number(extent.value));
-      document.getElementById('cross-value').textContent = 'Off';
-      document.getElementById('cross-status').textContent = 'Cross section disabled';
+      document.getElementById('cross-value').textContent = translate('Off');
+      document.getElementById('cross-status').textContent = translate('Cross section disabled');
       return;
     }
     const range = Number(extent.value);
@@ -176,8 +177,8 @@
         const y = horizontal ? k : root;
         if (Math.abs(x) > range + 1e-9 || Math.abs(y) > range + 1e-9) continue;
         const existing = points.find(point => Math.hypot(point.x - x, point.y - y) < 1e-8);
-        if (existing) existing.names.push(curve.name);
-        else points.push({ x, y, color: curve.color, names: [curve.name] });
+        if (existing) existing.names.push(translate(curve.name));
+        else points.push({ x, y, color: curve.color, names: [translate(curve.name)] });
       }
     }
     markers.replaceChildren();
@@ -192,11 +193,11 @@
     drawProjectionPoints(points, range);
     const axis = horizontal ? 'y' : 'x';
     document.getElementById('cross-value').textContent = (k > 0 ? '+' : '') + k.toFixed(2);
-    document.getElementById('cross-status').textContent = `${axis} = ${k.toFixed(2)} \u00b7 ${points.length} intersection${points.length === 1 ? '' : 's'}`;
+    document.getElementById('cross-status').textContent = `${axis} = ${k.toFixed(2)} \u00b7 ${intersections(points.length)}`;
     if (discriminantEnabled.checked && horizontal && state.inverse === 0 && Math.abs(Math.abs(k) - 1) < 1e-9) {
-      document.getElementById('cross-status').textContent += ' \u00b7 overlaps the current QC';
+      document.getElementById('cross-status').textContent += ` \u00b7 ${translate('overlaps the current QC')}`;
     }
-    crossSection.setAttribute('aria-valuetext', `${axis} equals ${k.toFixed(2)}, ${points.length} intersections in view`);
+    crossSection.setAttribute('aria-valuetext', translate('{axis} equals {value}, {intersections} in view', { axis, value: k.toFixed(2), intersections: intersections(points.length) }));
   }
   function drawProjectionAxes(range) {
     const axes = document.getElementById('projection-axes');
@@ -243,8 +244,9 @@
   }
   function updateCrossPlayButton() {
     const label = crossFrame !== null ? 'Pause' : crossElapsed >= crossDuration ? 'Replay' : 'Play';
-    crossPlay.textContent = crossPlay.title = crossPlay.dataset.state = label;
-    crossPlay.setAttribute('aria-label', `${label} cross-section animation`);
+    crossPlay.dataset.state = label;
+    crossPlay.textContent = crossPlay.title = translate(label);
+    crossPlay.setAttribute('aria-label', translate('{action} cross-section animation', { action: translate(label) }));
   }
   function pauseCrossSection() {
     if (crossFrame !== null) cancelAnimationFrame(crossFrame);
@@ -280,8 +282,9 @@
   }
   function updatePlayButton() {
     const label = frame !== null ? 'Pause' : playhead >= duration ? 'Replay' : 'Play';
-    play.textContent = play.title = play.dataset.state = label;
-    play.setAttribute('aria-label', `${label} discriminant animation`);
+    play.dataset.state = label;
+    play.textContent = play.title = translate(label);
+    play.setAttribute('aria-label', translate('{action} discriminant animation', { action: translate(label) }));
   }
   function pause() {
     if (frame !== null) cancelAnimationFrame(frame);
@@ -300,7 +303,7 @@
   }
   function setVisibility(button, visible) {
     button.setAttribute('aria-pressed', String(visible));
-    button.querySelector('.state').textContent = visible ? 'Visible' : 'Hidden';
+    button.querySelector('.state').textContent = translate(visible ? 'Visible' : 'Hidden');
     document.getElementById(button.dataset.curve).style.display = visible ? '' : 'none';
     drawCrossSection();
   }
@@ -373,6 +376,11 @@
   draw();
 
   window.qcViews['2d'] = {
+    localize: () => {
+      extent.setAttribute('aria-valuetext', translate('From minus {range} to plus {range} on both axes', { range: extent.value }));
+      buttons.forEach(button => { button.querySelector('.state').textContent = translate(button.getAttribute('aria-pressed') === 'true' ? 'Visible' : 'Hidden'); });
+      updatePlayButton(); updateCrossPlayButton(); drawMorph();
+    },
     enter: () => {},
     leave: () => { pause(); pauseCrossSection(); discriminantDetent.cancel(); crossDetent.cancel(); }
   };
