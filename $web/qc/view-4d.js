@@ -13,7 +13,9 @@
     hyperA: { start: 1, q: [1, 1, 1, -1], e: 0, f: 1, color: '--hyperbola', name: 'Hyperboloid A', formula: 'x² + y² + z² − t² = 1', note: 'A sphere that never vanishes.' },
     hyperB: { start: 1.5, q: [-1, -1, -1, 1], e: 0, f: 1, color: '--hyperbola', name: 'Hyperboloid B', formula: 't² − x² − y² − z² = 1', note: 'Spheres vanish, then return.' },
     hyperC: { start: 1, q: [1, 1, -1, -1], e: 0, f: 1, color: '--parabola', name: 'Hyperboloid C', formula: 'x² + y² − z² − t² = 1', note: 'The waist narrows, then widens.' },
-    saddle: { start: 1, q: [1, 1, -1, 0], e: -1, f: 0, color: '--circle', name: 'Saddle', formula: 't = x² + y² − z²', note: 'Two sheets, cone, one sheet.' }
+    saddle: { start: 1, q: [1, 1, -1, 0], e: -1, f: 0, color: '--circle', name: 'Saddle', formula: 't = x² + y² − z²', note: 'Two sheets, cone, one sheet.' },
+    coneA: { start: 1, step: .5, q: [1, 1, 1, -1], e: 0, f: 0, color: '--hyperbola', name: 'Cone A', formula: 'x² + y² + z² − t² = 0', note: '' },
+    coneC: { start: 1, step: .5, q: [1, 1, -1, -1], e: 0, f: 0, color: '--parabola', name: 'Cone C', formula: 'x² + y² − z² − t² = 0', note: '' }
   };
   const radios = (name, values, checked, labels = values) => values.map((value, i) => `
     <label><input type="radio" name="${name}" value="${value}"${value === checked ? ' checked' : ''}><span>${labels[i]}</span></label>`).join('');
@@ -22,10 +24,18 @@
     <output id="${id}-value" for="${id}"></output>
     <button type="button" class="reset" id="${id}-play">Play</button>`;
 
-  const onlyHere = ['hyperC'];
+  const onlyHere = ['hyperC'], degenerate = ['coneA', 'coneC'];
   const cardList = only => `<div class="panel-body">${Object.entries(shapes).filter(([key]) => onlyHere.includes(key) === only)
+    .filter(([key]) => !degenerate.includes(key))
     .map(([key, shape]) => shapeCard('data-shape', key, shape.color, shape.name, shape.formula, shape.note)).join('')}
       </div>`;
+  const degenerateList = degenerate.map(key => {
+    const shape = shapes[key];
+    return `<button type="button" class="degenerate-shape" data-shape="${key}" aria-pressed="false" style="--color: var(${shape.color})">
+      <span class="degenerate-name"><span class="dot"></span>${shape.name}</span>
+      <span class="degenerate-formula">${shape.formula}</span>
+    </button>`;
+  }).join('');
 
   document.querySelector('main').insertAdjacentHTML('beforeend', `
     <section class="plot-panel" data-view="4d" hidden aria-labelledby="d4-plot-title">
@@ -68,6 +78,10 @@
       ${cardList(false)}
       <h2 class="sidebar-heading">Only in 4D</h2>
       ${cardList(true)}
+      <details class="degenerate-disclosure">
+        <summary>Degenerate hypersurfaces</summary>
+        <div class="degenerate-list">${degenerateList}</div>
+      </details>
     </aside>`);
 
   const $ = id => document.getElementById(id);
