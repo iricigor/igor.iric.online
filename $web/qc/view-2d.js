@@ -155,7 +155,7 @@
     document.querySelector('.plot-panel').classList.toggle('morph-disabled', comparing && !discriminantEnabled.checked);
     document.getElementById('reference-help').textContent = translate(comparing
       ? 'Play the animation or drag the discriminant bar. The solid line is the current QC; select a card to hide or show a faint reference.'
-      : 'Select a shape, play the animation, or drag the discriminant bar. Enable Compare references to show multiple faint curves.');
+      : 'Select a shape, play the animation, or drag the discriminant bar. Enable Select multiple to choose more than one shape.');
   }
   function drawCrossSection() {
     const markers = document.getElementById('cross-points');

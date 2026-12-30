@@ -14,8 +14,8 @@ shape color, with neutral name badges and filled colored dots. Selected 3D and
 have dashed borders and hollow dots.
 2D starts with a single solid curve. Selecting a shape pauses morph playback
 and sets its canonical discriminant: Circle +1, Parabola 0, Hyperbola -1.
-Intermediate morphs have no selected card. The Compare references switch beside
-the shapes shows all three references initially, then allows independent
+Intermediate morphs have no selected card. The Select multiple switch in the
+top-right corner of the shapes heading shows all three references initially, then allows independent
 visibility toggles with Visible/Hidden badges. Turning it off hides the
 references without changing the current curve. The mode survives dimension-tab
 changes but is not saved across page loads; Reset restores single-shape mode.

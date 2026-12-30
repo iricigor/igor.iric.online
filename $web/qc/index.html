@@ -203,8 +203,10 @@
         <span id="discriminant-help" class="sr-only">Morphs the solid curve from two parallel lines at minus infinity, through a hyperbola at minus one, a parabola at zero and a circle at plus one, back to the parallel lines at plus infinity. Arrow keys move the slider; Home and End jump to the infinite ends. Playback and dragging pause briefly at zero. Faint curves are references.</span>
       </section>
       <aside class="reference-panel" data-view="2d" aria-labelledby="curve-heading">
-        <h2 id="curve-heading" class="sidebar-heading">Quadratic curves</h2>
-        <label class="menu-row reference-mode">Compare references<span class="toggle"><input id="compare-references" type="checkbox" role="switch" aria-describedby="reference-help" aria-controls="curves"><span class="toggle-track"></span></span></label>
+        <div class="reference-heading">
+          <h2 id="curve-heading" class="sidebar-heading">Quadratic curves</h2>
+          <label class="reference-mode">Select multiple<span class="toggle"><input id="compare-references" type="checkbox" role="switch" aria-describedby="reference-help" aria-controls="curves"><span class="toggle-track"></span></span></label>
+        </div>
         <div class="panel-body">
         <button type="button" class="curve" data-curve="circle" aria-pressed="false" aria-controls="morph">
           <span class="curve-top"><span class="dot"></span>Circle</span><span class="state" hidden>Visible</span>
@@ -222,7 +224,7 @@
           <span class="description">Opens up and down, with vertices (0, &minus;1) and (0, 1).</span>
         </button>
         </div>
-        <div class="note"><strong>Watch the shape change.</strong> <span id="reference-help">Select a shape, play the animation, or drag the discriminant bar. Enable Compare references to show multiple faint curves.</span></div>
+        <div class="note"><strong>Watch the shape change.</strong> <span id="reference-help">Select a shape, play the animation, or drag the discriminant bar. Enable Select multiple to choose more than one shape.</span></div>
       </aside>
       <button class="comments-preview" id="comments-open" type="button" aria-haspopup="dialog" aria-controls="comments-drawer">
         <strong>Comments</strong>

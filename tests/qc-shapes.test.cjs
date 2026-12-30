@@ -191,9 +191,9 @@ test('animation off keeps a canonical solid curve in single mode and reference-o
 test('mode guidance and visibility badges follow language changes without losing state', () => {
   const state = fixture();
   for (const [language, select, visible, hidden, label] of [
-    ['sr-Latn', /^Izaberite oblik/, 'Vidljivo', 'Sakriveno', 'Uporedi referentne krive'],
-    ['cs', /^Vyberte tvar/, 'Viditelné', 'Skryté', 'Porovnat referenční křivky'],
-    ['en', /^Select a shape/, 'Visible', 'Hidden', 'Compare references']
+    ['sr-Latn', /^Izaberite oblik/, 'Vidljivo', 'Sakriveno', 'Izaberi više'],
+    ['cs', /^Vyberte tvar/, 'Viditelné', 'Skryté', 'Vybrat více'],
+    ['en', /^Select a shape/, 'Visible', 'Hidden', 'Select multiple']
   ]) {
     state.compare(false);
     state.i18n.setLanguage(language);
@@ -204,7 +204,7 @@ test('mode guidance and visibility badges follow language changes without losing
     state.view.localize();
     assert.equal(state.cards[0].querySelector('.state').textContent, hidden);
     assert.equal(state.cards[1].querySelector('.state').textContent, visible);
-    assert.equal(state.i18n.t('Compare references'), label);
+    assert.equal(state.i18n.t('Select multiple'), label);
     assert.deepEqual(state.pressed(), ['parabola', 'hyperbola']);
   }
 });
