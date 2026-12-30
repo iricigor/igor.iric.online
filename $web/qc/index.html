@@ -44,7 +44,8 @@
     .equation { font: 19px/1.35 var(--math-font); overflow-wrap: anywhere; }
     .hint { margin: 6px 0 0; font-size: 11px; color: var(--muted); }
     .stage { position: relative; padding: 0 8px 8px; }
-    #d3-canvas, #d4-canvas { display: block; width: 100%; aspect-ratio: 1; touch-action: none; cursor: grab; }
+    #d21-canvas, #d3-canvas, #d4-canvas { display: block; width: 100%; aspect-ratio: 1; touch-action: none; cursor: grab; }
+    #d21-canvas { cursor: default; }
     .film { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 0 8px 8px; }
     .film button { min-width: 0; padding: 2px 2px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass-subtle); color: var(--muted); font-size: 11px; cursor: pointer; }
     .film button:hover { background: var(--hover); color: var(--ink); }
@@ -171,6 +172,7 @@
     .axis-switch input:checked + span { background: var(--brand); color: var(--on-brand); font-weight: 600; }
     .axis-switch input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 1px; position: relative; z-index: 1; }
     .axis-switch input:disabled + span { cursor: default; }
+    .axis-switch[aria-disabled="true"] { opacity: .62; }
     .animation-controls input:disabled, .animation-controls button:disabled, .is-disabled { opacity: .45; cursor: default; }
     #cross-status { font-variant-numeric: tabular-nums; }
     .cross-caption p { line-height: 1.6; margin: 8px 0 0; }
@@ -276,8 +278,9 @@
       <nav class="dimensions" aria-label="Dimension">
         <button type="button" data-tab="1d">1D</button>
         <button type="button" data-tab="2d" aria-current="page">2D</button>
+        <button type="button" data-tab="2+1d" hidden>2+1D</button>
         <button type="button" data-tab="3d">3D</button>
-        <button type="button" data-tab="4d">4D</button>
+        <button type="button" data-tab="4d"><span data-label-4d>4D</span></button>
       </nav>
       <div class="header-actions">
         <span class="tag">ANALYTIC GEOMETRY</span>
@@ -287,6 +290,7 @@
         <div id="app-menu" popover aria-label="Menu">
           <label class="menu-row">Dark mode<span class="toggle"><input id="opt-dark" type="checkbox" role="switch"><span class="toggle-track"></span></span></label>
           <label class="menu-row">Background images<span class="toggle"><input id="opt-images" type="checkbox" role="switch" checked><span class="toggle-track"></span></span></label>
+          <label class="menu-row">Show space + time views<span class="toggle"><input id="opt-space-time" type="checkbox" role="switch"><span class="toggle-track"></span></span></label>
           <label class="menu-row solid-option">Spin (3D, 4D)<span class="toggle"><input id="opt-spin" type="checkbox" role="switch"><span class="toggle-track"></span></span></label>
           <label class="menu-row solid-option">Light (3D, 4D)<span class="toggle"><input id="opt-light" type="checkbox" role="switch" checked><span class="toggle-track"></span></span></label>
           <a class="menu-row" href="https://igor.iric.online" target="_blank" rel="noopener noreferrer">About the author</a>
@@ -943,14 +947,17 @@
   </script>
   <script src="view-1d.js"></script>
   <script src="view-3d.js"></script>
+  <script src="view-2plus1d.js"></script>
   <script src="view-4d.js"></script>
   <script>
     (() => {
       const tabs = [...document.querySelectorAll('[data-tab]')];
       const fields = [document.querySelector('.eyebrow'), document.getElementById('page-title'), document.querySelector('.intro p'), ...[...document.querySelectorAll('footer span')].slice(0, 2)];
       const flat = fields.map(node => node.innerHTML);
+      const spaceTime = document.getElementById('opt-space-time');
       let current = '2d';
       function show(name) {
+        if (!spaceTime.checked && name === '2+1d') name = '2d';
         if (current === '2d') { pause(); pauseCrossSection(); discriminantDetent.cancel(); crossDetent.cancel(); }
         else qcViews[current].leave();
         current = name;
@@ -961,9 +968,21 @@
         else fields.forEach((node, i) => { node.innerHTML = flat[i]; });
         view?.enter();
       }
+      function syncSpaceTime() {
+        document.documentElement.dataset.spaceTime = String(spaceTime.checked);
+        document.querySelector('[data-tab="2+1d"]').hidden = !spaceTime.checked;
+        document.querySelector('[data-label-4d]').textContent = spaceTime.checked ? '3+1D' : '4D';
+        localStorage.setItem('qc-space-time', String(spaceTime.checked));
+        window.dispatchEvent(new CustomEvent('qc-space-time-change'));
+        if (!spaceTime.checked && current === '2+1d') location.hash = '2d';
+        else if (current === '4d') show('4d');
+      }
       const fromHash = () => show(qcViews[location.hash.slice(1)] ? location.hash.slice(1) : '2d');
       tabs.forEach(tab => tab.addEventListener('click', () => { location.hash = tab.dataset.tab; }));
       window.addEventListener('hashchange', fromHash);
+      spaceTime.checked = localStorage.getItem('qc-space-time') === 'true';
+      spaceTime.addEventListener('change', syncSpaceTime);
+      syncSpaceTime();
       fromHash();
     })();
   </script>
