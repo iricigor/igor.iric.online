@@ -2,7 +2,7 @@
   const { t } = window.qcI18n;
   const { realRoots, bindZeroDetent, animationElapsed, animationValue } = window.qcCore;
   const {
-    shapeCard, rangeCard, context, css, stroke, dot, watermark, redrawOnChange,
+    saddleNote, shapeCard, rangeCard, context, css, stroke, dot, watermark, redrawOnChange,
     bindRotation, projector, spaceAxes, sliceAxes, ease, mesh, paint, slicingPlane, fill
   } = window.qcCanvas;
   const VARS = ['x', 'y', 'z', 't'];
@@ -210,7 +210,7 @@
       if (name === 'Point') dot(ctx, [size / 2, size / 2], 3, color);
       const label = `${fixed} = ${number(value)}`;
       button.querySelector('span').textContent = label;
-      button.title = `${label}: ${t(name)}`;
+      button.title = `${label}: ${t(name)}${name === 'Saddle' ? `*. ${t(saddleNote)}` : ''}`;
       button.setAttribute('aria-label', t('Show {label}: {name}', { label, name: t(name) }));
     });
     filmDrawn = inputs;
@@ -234,7 +234,8 @@
     fill(ctx, quads);
     if (name === 'Point') dot(ctx, [size / 2, size / 2], 4, color);
     if (sliced) for (const points of curve.solid) stroke(ctx, points.map(project), purple, 3);
-    watermark(ctx, t(name), size * .3, size * .95, Math.max(14, Math.round(size * .045)), size * .55);
+    watermark(ctx, `${t(name)}${name === 'Saddle' ? '*' : ''}`, size * .3, size * .95, Math.max(14, Math.round(size * .045)), size * .55);
+    canvas.title = name === 'Saddle' ? t(saddleNote) : '';
 
     slice.closest('.inset').hidden = !sliced;
     const [flat, small] = context(slice), at = sliceAxes(flat, small, range);
@@ -255,7 +256,8 @@
     secondInputs.forEach((input, i) => { input.nextElementSibling.textContent = solid.names[i]; });
     k.closest('.controls-panel').style.setProperty('--accent', `var(${shapes[key].color})`);
     const status = $('d4-type');
-    status.textContent = t(name);
+    status.textContent = `${t(name)}${name === 'Saddle' ? '*' : ''}`;
+    status.title = name === 'Saddle' ? t(saddleNote) : '';
     status.style.setProperty('--active-color', `var(${shapes[key].color})`);
     $('d4-equation').textContent = equationText(solid);
     cards.forEach(item => item.setAttribute('aria-pressed', String(item.dataset.shape === key)));

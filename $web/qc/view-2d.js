@@ -11,6 +11,10 @@
   const crossAxes = [...document.querySelectorAll('[name="cross-axis"]')];
   const crossPlay = document.getElementById('cross-play');
   const buttons = [...document.querySelectorAll('[data-curve]')];
+  const compareReferences = document.getElementById('compare-references');
+  const referencePanel = document.querySelector('.reference-panel[data-view="2d"]');
+  const referenceVisibility = new Set(buttons.map(button => button.dataset.curve));
+  const shapeDiscriminants = { circle: 1, parabola: 0, hyperbola: -1 };
   let frame = null;
   let playhead = 3500;
   let lastTimestamp = null;
@@ -131,7 +135,27 @@
       equation = `x\u00b2 ${t < 0 ? '+' : '\u2212'} ${number(t)}y\u00b2 \u2212 ${number(linear)}y ${t < 0 ? '\u2212' : '+'} ${number(t)} = 0`;
     }
     document.getElementById('current-equation').textContent = equation;
+    syncShapeCards();
     drawCrossSection();
+  }
+  function syncShapeCards() {
+    const comparing = compareReferences.checked;
+    referencePanel.dataset.compareReferences = String(comparing);
+    buttons.forEach(button => {
+      const key = button.dataset.curve;
+      const visible = comparing && referenceVisibility.has(key);
+      button.setAttribute('aria-pressed', String(comparing ? visible : Number(discriminant.value) === shapeDiscriminants[key]));
+      button.setAttribute('aria-controls', comparing ? key : 'morph');
+      const badge = button.querySelector('.state');
+      badge.hidden = !comparing;
+      badge.textContent = translate(visible ? 'Visible' : 'Hidden');
+      document.getElementById(key).style.display = visible ? '' : 'none';
+    });
+    document.getElementById('morph').style.display = !comparing || discriminantEnabled.checked ? '' : 'none';
+    document.querySelector('.plot-panel').classList.toggle('morph-disabled', comparing && !discriminantEnabled.checked);
+    document.getElementById('reference-help').textContent = translate(comparing
+      ? 'Play the animation or drag the discriminant bar. The solid line is the current QC; select a card to hide or show a faint reference.'
+      : 'Select a shape, play the animation, or drag the discriminant bar. Enable Select multiple to choose more than one shape.');
   }
   function drawCrossSection() {
     const markers = document.getElementById('cross-points');
@@ -164,8 +188,8 @@
       hyperbola: { a: 1, c: -1, e: 0, f: 1, color: 'var(--hyperbola)', name: 'Hyperbola reference' }
     };
     const curves = [
-      ...(discriminantEnabled.checked ? [{ ...current, color: document.getElementById('morph').getAttribute('stroke'), name: 'Current QC' }] : []),
-      ...buttons.filter(button => button.getAttribute('aria-pressed') === 'true').map(button => references[button.dataset.curve])
+      ...(!compareReferences.checked || discriminantEnabled.checked ? [{ ...current, color: document.getElementById('morph').getAttribute('stroke'), name: 'Current QC' }] : []),
+      ...(compareReferences.checked ? buttons.filter(button => referenceVisibility.has(button.dataset.curve)).map(button => references[button.dataset.curve]) : [])
     ];
     const points = [];
     for (const curve of curves) {
@@ -194,7 +218,7 @@
     const axis = horizontal ? 'y' : 'x';
     document.getElementById('cross-value').textContent = (k > 0 ? '+' : '') + k.toFixed(2);
     document.getElementById('cross-status').textContent = `${axis} = ${k.toFixed(2)} \u00b7 ${intersections(points.length)}`;
-    if (discriminantEnabled.checked && horizontal && state.inverse === 0 && Math.abs(Math.abs(k) - 1) < 1e-9) {
+    if ((!compareReferences.checked || discriminantEnabled.checked) && horizontal && state.inverse === 0 && Math.abs(Math.abs(k) - 1) < 1e-9) {
       document.getElementById('cross-status').textContent += ` \u00b7 ${translate('overlaps the current QC')}`;
     }
     crossSection.setAttribute('aria-valuetext', translate('{axis} equals {value}, {intersections} in view', { axis, value: k.toFixed(2), intersections: intersections(points.length) }));
@@ -265,12 +289,16 @@
   }
   function syncAnimationControls() {
     const morphEnabled = discriminantEnabled.checked;
-    if (!morphEnabled) { pause(); discriminantDetent.cancel(); }
+    if (!morphEnabled) {
+      pause(); discriminantDetent.cancel();
+      if (!compareReferences.checked) {
+        discriminant.value = String(Math.round(Math.max(-1, Math.min(1, Number(discriminant.value)))));
+        seekMorph();
+      }
+    }
     discriminant.disabled = !morphEnabled;
     play.disabled = !morphEnabled;
     document.getElementById('discriminant-caption').hidden = !morphEnabled;
-    document.getElementById('morph').style.display = morphEnabled ? '' : 'none';
-    document.querySelector('.plot-panel').classList.toggle('morph-disabled', !morphEnabled);
     const sectionEnabled = crossEnabled.checked;
     if (!sectionEnabled) { pauseCrossSection(); crossDetent.cancel(); }
     crossSection.disabled = !sectionEnabled;
@@ -302,20 +330,37 @@
     else frame = requestAnimationFrame(animate);
   }
   function setVisibility(button, visible) {
-    button.setAttribute('aria-pressed', String(visible));
-    button.querySelector('.state').textContent = translate(visible ? 'Visible' : 'Hidden');
-    document.getElementById(button.dataset.curve).style.display = visible ? '' : 'none';
+    if (visible) referenceVisibility.add(button.dataset.curve);
+    else referenceVisibility.delete(button.dataset.curve);
+    syncShapeCards();
     drawCrossSection();
   }
-  for (const button of buttons) {
-    button.addEventListener('click', () => setVisibility(button, button.getAttribute('aria-pressed') !== 'true'));
-  }
-  extent.addEventListener('input', () => { crossDetent.cancel(); draw(); });
-  const discriminantDetent = bindZeroDetent(discriminant, () => {
-    pause();
+  function seekMorph() {
     const position = Number(discriminant.value);
     playhead = position <= 0 ? (position + 2) * 3500 : 8200 + position * 3500;
     updatePlayButton();
+  }
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      if (compareReferences.checked) {
+        setVisibility(button, !referenceVisibility.has(button.dataset.curve));
+        return;
+      }
+      pause();
+      discriminantDetent.cancel();
+      discriminant.value = String(shapeDiscriminants[button.dataset.curve]);
+      seekMorph();
+      drawMorph();
+    });
+  }
+  compareReferences.addEventListener('change', () => {
+    if (compareReferences.checked) buttons.forEach(button => referenceVisibility.add(button.dataset.curve));
+    syncAnimationControls();
+  });
+  extent.addEventListener('input', () => { crossDetent.cancel(); draw(); });
+  const discriminantDetent = bindZeroDetent(discriminant, () => {
+    pause();
+    seekMorph();
     drawMorph();
   });
   bindUTrack(document.querySelector('.u-track'), discriminant);
@@ -367,7 +412,8 @@
     crossEnabled.checked = true;
     discriminant.value = '-1';
     extent.value = '3';
-    buttons.forEach(button => setVisibility(button, true));
+    compareReferences.checked = false;
+    buttons.forEach(button => referenceVisibility.add(button.dataset.curve));
     updatePlayButton();
     updateCrossPlayButton();
     syncAnimationControls();
@@ -378,7 +424,6 @@
   window.qcViews['2d'] = {
     localize: () => {
       extent.setAttribute('aria-valuetext', translate('From minus {range} to plus {range} on both axes', { range: extent.value }));
-      buttons.forEach(button => { button.querySelector('.state').textContent = translate(button.getAttribute('aria-pressed') === 'true' ? 'Visible' : 'Hidden'); });
       updatePlayButton(); updateCrossPlayButton(); drawMorph();
     },
     enter: () => {},
