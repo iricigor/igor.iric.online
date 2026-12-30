@@ -74,6 +74,8 @@
     .plot-panel { position: relative; z-index: 1; }
     .plot-panel { background: color-mix(in srgb, var(--surface) 60%, transparent); border-radius: 22px; box-shadow: var(--shadow4); transition: box-shadow .2s var(--ease); }
     .plot-panel:hover { box-shadow: var(--shadow8); }
+    .controls-panel, .reference-panel { background: var(--glass); border-radius: 22px; box-shadow: var(--shadow4); transition: box-shadow .2s var(--ease); }
+    .controls-panel:hover, .reference-panel:hover { box-shadow: var(--shadow8); }
     .plot-panel { grid-area: plot; overflow: hidden; width: 100%; justify-self: center; }
     .plot-heading { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 0; gap: 12px; }
     .plot-heading h2 { margin: 0; font-size: 14px; font-weight: 600; }
@@ -81,10 +83,10 @@
     svg { display: block; width: 100%; height: auto; }
     .controls-panel { position: relative; grid-area: controls; }
     .reference-panel { grid-area: references; }
-    .panel-body { display: grid; gap: 8px; padding: 0 6px 8px; }
+    .panel-body { display: grid; gap: 8px; padding: 0 8px 8px; }
     .reference-panel > .panel-body { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(218px, 1.2fr); }
     #projections rect { fill-opacity: .5; }
-    .sub-card { min-width: 0; background: var(--glass); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow2); transition: background .15s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease); }
+    .sub-card { min-width: 0; background: var(--glass-subtle); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow2); transition: background .15s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease); }
     .sub-card:hover, .sub-card:focus-within { background: var(--hover); box-shadow: var(--shadow8); transform: translateY(-2px); }
     .controls-panel .sub-card.key-card { border: 2px solid var(--stroke-strong); background: color-mix(in srgb, var(--ink) 9%, var(--surface)); box-shadow: var(--shadow8); }
     .key-card #d4-k-label { font-size: 14px; font-weight: 700; color: var(--ink); }
@@ -184,7 +186,7 @@
     #curves { opacity: .22; }
     .morph-disabled #curves { opacity: 1; }
     .sidebar-heading { margin: 0; padding: 12px 12px 8px; font-size: 14px; font-weight: 600; }
-    .curve { --color: var(--circle); min-width: 0; width: 100%; text-align: left; color: var(--ink); background: var(--glass); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow2); margin: 0; padding: 12px; transition: background .15s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease); }
+    .curve { --color: var(--circle); min-width: 0; width: 100%; text-align: left; color: var(--ink); background: var(--glass-subtle); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow2); margin: 0; padding: 12px; transition: background .15s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease); }
     .curve:hover { background: var(--hover); box-shadow: var(--shadow8); transform: translateY(-2px); }
     .curve:active { background: var(--pressed); box-shadow: var(--shadow2); transform: none; }
     .curve-top { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 650; }
@@ -215,7 +217,6 @@
     @media (min-width: 960px) and (orientation: landscape) {
       main { --gutter: clamp(112px, 10vw, 176px); grid-template-columns: 264px minmax(0, 1fr) 300px; grid-template-areas: 'references plot controls'; gap: 14px; }
       .reference-panel .formula { white-space: nowrap; font-size: 24px; }
-      .sidebar-heading { padding-inline: 6px; }
       /* The page fills the window so the footer rule sits at the same height on every tab. */
       .page { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; height: 100dvh; min-height: 560px; }
       main { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
