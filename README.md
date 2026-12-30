@@ -8,6 +8,9 @@ Their footers link to the Cloudflare analytics dashboard (requires Cloudflare ac
 
 In `/qc/`, the 2+1D and 3+1D Moment in time sliders briefly pause at
 -1, 0, and +1 while dragging or playing. Other slice sliders retain their zero-only stop.
+Dimension tabs have stable geometric icons and pale bottom gradients (25% color,
+fully transparent two-thirds of the way up). The 4D tab keeps its paired-cube
+icon and purple tint when renamed 3+1D in space/time mode; blue marks the selected tab.
 
 The `/cv/` page (`$web/cv/index.html`) summarizes `$web/assets/files/IRIC-CV-2026.pdf`.
 When replacing the PDF, update the HTML summary and both download links.
