@@ -123,6 +123,7 @@
     ['Hyperboloid of one sheet', 'Jednograni hiperboloid', 'Jednodílný hyperboloid'],
     ['The hyperbola, spun the other way.', 'Hiperbola rotirana oko druge ose.', 'Hyperbola otočená kolem druhé osy.'],
     ['Saddle', 'Sedlasta površ', 'Sedlová plocha'],
+    ['Saddle is an informal name for this shape. Its precise name is hyperbolic paraboloid.', 'Sedlo je neformalan naziv za ovaj oblik. Precizan naziv je hiperbolički paraboloid.', 'Sedlo je neformální název pro tento tvar. Přesný název je hyperbolický paraboloid.'],
     ['Hyperbolic paraboloid', 'Hiperbolički paraboloid', 'Hyperbolický paraboloid'],
     ['A parabola sliding along a parabola.', 'Parabola koja klizi duž parabole.', 'Parabola posouvaná podél paraboly.'],
     ['Two parallel planes (limit)', 'Dve paralelne ravni (granični slučaj)', 'Dvě rovnoběžné roviny (limita)'],
