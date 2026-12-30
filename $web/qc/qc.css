@@ -254,11 +254,24 @@ summary { cursor: pointer; }
 .degenerate-shape[aria-pressed="true"] { border-color: var(--color); background: color-mix(in srgb, var(--color) 14%, var(--surface)); box-shadow: 0 0 10px color-mix(in srgb, var(--color) 35%, transparent); }
 .degenerate-name { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; white-space: nowrap; }
 .degenerate-formula { overflow: hidden; font: 14px var(--math-font); color: var(--color); text-align: right; white-space: nowrap; text-overflow: ellipsis; }
+.reference-panel[data-view="4d"] > .panel-body { transition: gap .5s var(--ease), padding .5s var(--ease); }
+.reference-panel[data-view="4d"] > .sidebar-heading { transition: padding .5s var(--ease); }
+.reference-panel[data-view="4d"] .curve { transition: padding .5s var(--ease), opacity .5s var(--ease), background .15s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease); }
+.reference-panel[data-view="4d"] .description { max-height: 3em; opacity: 1; overflow: hidden; transition: max-height .5s var(--ease), opacity .5s var(--ease), margin .5s var(--ease); }
+.reference-panel[data-view="4d"] .degenerate-disclosure,
+.reference-panel[data-view="4d"] .degenerate-disclosure summary,
+.reference-panel[data-view="4d"] .degenerate-list,
+.reference-panel[data-view="4d"] .degenerate-shape { transition: gap .5s var(--ease), padding .5s var(--ease), margin .5s var(--ease); }
+.degenerate-disclosure[open] > .degenerate-list { animation: degenerate-open .5s var(--ease); }
+@keyframes degenerate-open {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) > .panel-body { gap: 16px; padding-top: 10px; padding-bottom: 6px; }
 .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) > .sidebar-heading { padding-block: 9px 5px; }
 .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .curve { padding-block: 12px 6px; }
 .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .formula { margin: 0; line-height: 1.2; }
-.reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .description { display: none; }
+.reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .description { max-height: 0; opacity: 0; margin: 0; }
 .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .degenerate-disclosure { margin-bottom: 7px; }
 .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .degenerate-disclosure summary { padding-block: 9px 6px; }
 .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .degenerate-list { gap: 7px; }
@@ -325,8 +338,8 @@ body:has(#comments-drawer[open]) { overflow: hidden; }
   .reference-panel:is([data-view="3d"], [data-view="4d"]) .curve { padding-block: 11px 4px; }
   .reference-panel:is([data-view="3d"], [data-view="4d"]) .formula { font-size: 18px; margin: 0; }
   .reference-panel:is([data-view="3d"], [data-view="4d"]) .description { line-height: 1.35; }
-  .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) > .panel-body { gap: 13px; }
-  .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .curve { padding-block: 9px 4px; }
+  .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) > .panel-body { gap: 14px; }
+  .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .curve { padding-block: 10px 4px; }
   .reference-panel[data-view="4d"]:has(.degenerate-disclosure[open]) .formula { font-size: 18px; }
 }
 @media (max-width: 780px) { .reference-panel > .panel-body { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -369,4 +382,4 @@ body:has(#comments-drawer[open]) { overflow: hidden; }
   .dimensions button { gap: 2px; padding-inline: 2px; font-size: 12px; }
   .dimensions svg { width: 12px; height: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } .curve:hover, .sub-card:hover, .sub-card:focus-within { transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } .degenerate-disclosure[open] > .degenerate-list { animation: none; } .curve:hover, .sub-card:hover, .sub-card:focus-within { transform: none; } }
