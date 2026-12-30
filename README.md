@@ -20,10 +20,14 @@ refresh the corresponding image when a map changes. The directory uses green
 colors and the same display/body fonts as the map sites, without changing shared
 homepage styles. The homepage navigation intentionally does not link to this page.
 
-The maps page embeds GraphComment above the map cards using the public shortname
-`Igor-Iric-Maps`. Configuration is in `$web/maps/comments.js`. It initially shows
-one top-level discussion, newest first; GraphComment can remember a visitor's own
-sort preference. The stable thread UID is `isometric-maps`, with canonical URL
+The maps page shows a compact latest-comment excerpt above the map cards and the
+full GraphComment form below them, using the public shortname `Igor-Iric-Maps`.
+Configuration is in `$web/maps/comments.js`. The preview uses the same public
+endpoint as GraphComment's recent-comments widget and renders approved comments
+as plain text, capped at 240 characters. Keep this GraphComment site dedicated to
+the maps page: its recent-comment feed is site-wide. The full form shows ten
+discussions at a time, newest first by default; GraphComment can remember a
+visitor's own sort preference. The stable thread UID is `isometric-maps`, with canonical URL
 `https://igor.iric.online/maps/`; do not change the UID or comments will detach.
 PR previews use the same discussion as production. Manage spam protection and
 comment approval in the GraphComment back-office. If GraphComment is blocked or
