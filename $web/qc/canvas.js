@@ -156,12 +156,45 @@
     const half = .8 * range, color = css('--section'), quads = [];
     for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
       const points = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([m, n]) => project(point(-half + m * half / 4, -half + n * half / 4)));
-      quads.push({ points, alpha: .08, color, edge: .08 });
+      quads.push({ points, alpha: .12, color, edge: .16 });
     }
     return quads;
   }
-  function fill(ctx, quads) {
-    for (const quad of quads) quad.depth = quad.points.reduce((sum, point) => sum + point[2], 0) / 4;
+  function fill(ctx, quads, plane = [], sections = []) {
+    if (plane.length) {
+      const [origin, p1, , p3] = plane[0].points;
+      const a = p1.map((n, i) => n - origin[i]), b = p3.map((n, i) => n - origin[i]);
+      let normal = unitVector([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]);
+      if (normal[2] < 0) normal = normal.map(n => -n);
+      const distance = point => {
+        const d = point.reduce((sum, n, i) => sum + (n - origin[i]) * normal[i], 0);
+        return Math.abs(d) < 1e-9 ? 0 : d;
+      };
+      const behind = [], ahead = [];
+      // Split in projected 3D space so no patch straddles the slicing plane.
+      for (const quad of quads) {
+        const back = [], front = [];
+        quad.points.forEach((point, i) => {
+          const next = quad.points[(i + 1) % quad.points.length];
+          const d = distance(point), nextD = distance(next);
+          if (d <= 0) back.push(point);
+          if (d >= 0) front.push(point);
+          if ((d < 0 && nextD > 0) || (d > 0 && nextD < 0)) {
+            const cut = point.map((n, j) => n + (next[j] - n) * d / (d - nextD));
+            back.push(cut);
+            front.push(cut);
+          }
+        });
+        if (back.length >= 3) behind.push({ ...quad, points: back });
+        if (front.length >= 3 && !quad.points.every(point => distance(point) === 0)) ahead.push({ ...quad, points: front });
+      }
+      fill(ctx, behind);
+      fill(ctx, plane);
+      for (const points of sections) stroke(ctx, points, plane[0].color, 3);
+      fill(ctx, ahead);
+      return;
+    }
+    for (const quad of quads) quad.depth = quad.points.reduce((sum, point) => sum + point[2], 0) / quad.points.length;
     quads.sort((a, b) => a.depth - b.depth);
     for (const quad of quads) {
       ctx.beginPath();
