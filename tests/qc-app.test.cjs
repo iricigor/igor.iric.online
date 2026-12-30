@@ -56,7 +56,7 @@ function fixture({ reduced = false, enabled = false } = {}) {
     querySelector: selector => selectors[selector],
     querySelectorAll: selector => selector === '[data-tab]' ? tabs : selector === 'footer span' ? [element(), element()] : []
   };
-  const storage = new Map([['qc-space-time', String(enabled)]]);
+  const storage = new Map([['qc-space-time', String(enabled)], ['qc-language', 'en']]);
   const location = { hash: '' };
   const qcViews = Object.fromEntries(tabs.map(tab => [tab.dataset.tab, { enter() {}, leave() {}, localize() {} }]));
   runInNewContext(source, {

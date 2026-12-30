@@ -6,14 +6,15 @@ const { runInNewContext } = require('node:vm');
 
 const source = readFileSync(join(__dirname, '..', '$web', 'qc', 'i18n.js'), 'utf8');
 
-function fixture() {
+function fixture(skipAttributes = false) {
   const text = (value, skipped = false) => ({
     textContent: value,
-    parentElement: { closest: () => skipped }
+    parentElement: { closest: selector => skipped && selector.includes('[translate="no"]') }
   });
   const nodes = [text('  Circle\n'), text('x² + y² = 1'), text('Circle', true)];
   const attributes = new Map([['aria-label', 'Menu'], ['title', 'Circle']]);
   const element = {
+    closest: selector => skipAttributes && selector === '[translate="no"]',
     getAttribute: name => attributes.get(name) ?? null,
     setAttribute: (name, value) => attributes.set(name, value)
   };
@@ -85,5 +86,29 @@ test('uses the right intersection plural forms, including zero and more than fou
   for (const [language, expected] of cases) {
     setLanguage(language);
     assert.deepEqual([0, 1, 2, 4, 5].map(intersections), expected);
+  }
+});
+
+test('preserves comment content and attributes marked as not translatable', () => {
+  const { setLanguage, translateDOM, nodes, element } = fixture(true);
+  setLanguage('cs');
+  translateDOM();
+  assert.equal(nodes[2].textContent, 'Circle');
+  assert.equal(element.getAttribute('aria-label'), 'Menu');
+  assert.equal(element.getAttribute('title'), 'Circle');
+});
+
+test('translates discussion labels and empty preview messages across languages', () => {
+  const { setLanguage, translateDOM, nodes, t } = fixture();
+  nodes[0].textContent = 'No comments yet. Start the discussion.';
+  for (const [language, heading, message] of [
+    ['sr-Latn', 'Komentari', 'Još nema komentara. Započnite diskusiju.'],
+    ['cs', 'Komentáře', 'Zatím žádné komentáře. Začněte diskuzi.'],
+    ['en', 'Comments', 'No comments yet. Start the discussion.']
+  ]) {
+    setLanguage(language);
+    translateDOM();
+    assert.equal(t('Comments'), heading);
+    assert.equal(nodes[0].textContent, message);
   }
 });

@@ -30,6 +30,15 @@ Serbian Latin (`sr-Latn`), and Czech (`cs`). The header language selector applie
 to every dimension, including the optional space/time views, and saves the choice
 in `localStorage` as `qc-language`. Equations, variable names, slider values, and
 the current view are unchanged when switching languages.
+On the first visit without a saved language, the browser requests the visitor's
+country from `https://api.country.is/`: Serbia (`RS`) selects Serbian Latin,
+Czechia (`CZ`) selects Czech, and all other countries use English. This sends the
+visitor's IP address to that third-party service. The detected choice is saved
+under the same key; manual changes override it, including while a lookup is
+pending. Saved choices skip the lookup on later visits. Failed or timed-out
+lookups keep English (or a manual choice) and retry on the next visit.
+If browser storage is unavailable, the page still works but cannot remember
+preferences across visits.
 Small SVG flags identify the languages (Union Jack for English). Browsers with
 customizable selects also show flags in the options; older browsers show the
 selected flag beside the native text selector.
@@ -39,7 +48,27 @@ Translations are in `$web/qc/i18n.js`, keyed by the original English text.
 Static text nodes and accessibility attributes are translated without replacing
 controls or math markup; dynamic labels use `qcI18n.t` at rendering time.
 Keep internal shape identifiers and playback states in English.
-Run the focused localization checks with `node --test tests\qc-i18n.test.cjs`.
+Run the focused localization checks with
+`node --test tests\qc-i18n.test.cjs tests\qc-language.test.cjs`.
+
+The QC page shows a compact latest-comment preview at the bottom of the right
+column beneath the controls on every desktop view (after the panels on mobile). Clicking it
+opens GraphComment in a modal drawer sliding in from the right; the close button,
+Escape, or clicking the backdrop dismisses it. The full embed loads on first open.
+The hamburger menu's "Leave a comment" action opens the same drawer.
+It uses the public shortname `Igor-Iric-QC`. Configuration is in `$web/qc/comments.js`.
+The preview displays approved public comments as plain text, capped at 240
+characters, using GraphComment's site-wide recent-comments widget endpoint.
+Keep this GraphComment site dedicated to QC. All dimension views
+and PR previews share the stable thread UID `quadratic-curves` and canonical URL
+`https://igor.iric.online/qc/`; keep the UID unchanged so comments stay attached.
+The surrounding labels and GraphComment controls follow the page language using
+GraphComment's documented `__semio__gcSetLang` command (Czech uses its `cz` code).
+GraphComment does not provide Serbian, so Serbian mode shows a translated notice
+and uses English widget controls. Language changes do not reload the discussion
+or translate user content. If comments cannot load, a notice appears without
+blocking the explorer. Manage moderation in the GraphComment back-office.
+Run its focused checks with `node --test tests\qc-comments.test.cjs`.
 
 QC terminology was cross-checked against two sources per language for conics:
 
