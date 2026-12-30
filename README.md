@@ -8,6 +8,16 @@ Their footers link to the Cloudflare analytics dashboard (requires Cloudflare ac
 
 In `/qc/`, the 2+1D and 3+1D Moment in time sliders briefly pause at
 -1, 0, and +1 while dragging or playing. Other slice sliders retain their zero-only stop.
+Dimension tabs have stable geometric icons and pale bottom gradients (25% color,
+fully transparent two-thirds of the way up). The 4D tab keeps its paired-cube
+icon and purple tint when renamed 3+1D in space/time mode; blue marks the selected tab.
+The tab bar keeps the same total width in both modes. Its 400px of tab space
+holds five 80px tabs, or four 90px tabs with a reserved 40px slot for 2+1D.
+The border, padding, and gaps add 14px; on mobile these proportions scale to
+the available width so the surrounding header controls do not shift.
+The reserved slot reveals a small plus button on hover or keyboard focus that opens the menu, focuses
+Show space + time views, and highlights that row three times without changing
+the setting. Reduced-motion users get a steady highlight instead.
 
 The `/cv/` page (`$web/cv/index.html`) summarizes `$web/assets/files/IRIC-CV-2026.pdf`.
 When replacing the PDF, update the HTML summary and both download links.
