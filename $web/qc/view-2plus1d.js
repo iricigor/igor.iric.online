@@ -3,9 +3,9 @@
   const shapes = {
     sphere: { q: [1, 1, 1], e: 0, f: 1, start: .5, color: '--circle', name: 'Hypersphere', formula: 'x² + y² + t² = 1', note: 'A circle grows, then shrinks.' },
     paraboloid: { q: [1, 1, 0], e: -1, f: 0, start: 1, color: '--parabola', name: 'Parabolic worldline', formula: 't = x² + y²', note: 'A point opens into an expanding circle.' },
-    hyperA: { q: [1, 1, -1], e: 0, f: 1, start: .5, color: '--hyperbola', name: 'Spacelike hyperboloid', formula: 'x² + y² − t² = 1', note: 'A circle contracts, then expands.' },
-    hyperB: { q: [-1, -1, 1], e: 0, f: 1, start: 1.5, color: '--circle', name: 'Timelike hyperboloid', formula: 't² − x² − y² = 1', note: 'Circles disappear, then return.' },
-    saddle: { q: [1, -1, 0], e: -1, f: 0, start: .5, color: '--parabola', name: 'Moving hyperbola', formula: 't = x² − y²', note: 'Two branches pass through crossing lines.' }
+    hyperB: { q: [-1, -1, 1], e: 0, f: 1, start: 1.5, color: '--hyperbola', name: 'Timelike hyperboloid', formula: 't² − x² − y² = 1', note: 'Circles disappear, then return.' },
+    hyperA: { q: [1, 1, -1], e: 0, f: 1, start: .5, color: '--section', name: 'Spacelike hyperboloid', formula: 'x² + y² − t² = 1', note: 'A circle contracts, then expands.' },
+    saddle: { q: [1, -1, 0], e: -1, f: 0, start: .5, color: '--section', name: 'Moving hyperbola', formula: 't = x² − y²', note: 'Two branches pass through crossing lines.' }
   };
   const cards = Object.entries(shapes).map(([key, shape]) => shapeCard('data-time-shape', key, shape.color, shape.name, shape.formula, shape.note)).join('');
 
