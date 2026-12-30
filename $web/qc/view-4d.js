@@ -308,7 +308,7 @@
 
     $('d4-slice-label').textContent = `${solid.names[index]} = ${signed(cut)}${curve.empty ? ' · empty' : ''}`;
     $('d4-k-label').textContent = document.documentElement.dataset.spaceTime === 'true'
-      ? 'Moment in time: t'
+      ? 'Moment in time'
       : `Fixed variable: ${solid.fixed}`;
     $('d4-k-value').textContent = signed(value);
     $('d4-m-value').textContent = sliced ? signed(cut) : 'Off';
@@ -374,8 +374,10 @@
     }
     fixedInputs.forEach(input => { input.disabled = on; });
     const fieldset = fixedInputs[0].closest('fieldset');
+    fieldset.hidden = on;
     fieldset.title = on ? 'Time is fixed as the changing variable in the 3+1D view.' : '';
     fieldset.setAttribute('aria-disabled', String(on));
+    $('d4-controls-heading').textContent = on ? 'Time' : 'Animations';
     $('d4-plot-title').textContent = on ? 'The 3D frame at time t' : 'The 3D slice';
     $('d4-reference-heading').textContent = on ? 'Surfaces evolving through time' : '4D shapes';
     window.qcViews['4d'].eyebrow = on ? 'Three dimensions of space. One of time.' : 'Four variables. One slice at a time.';

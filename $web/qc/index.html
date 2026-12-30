@@ -145,7 +145,12 @@
     .controls-panel .u-thumb { background: var(--accent, var(--muted)); }
     .controls-panel .toggle input:checked + .toggle-track { background: var(--accent, var(--brand)); border-color: var(--accent, var(--brand)); }
     .controls-panel .axis-switch input:checked + span { background: var(--accent, var(--brand)); }
-    .controls-panel > .panel-body .view-heading, .controls-panel .view-heading { border-top: 1px solid var(--stroke); padding-top: 4px; padding-bottom: 3px; }
+    .controls-panel { display: flex; flex-direction: column; }
+    .controls-panel > .panel-body { display: contents; }
+    .controls-panel .view-heading { order: -2; padding-top: 12px; }
+    .controls-panel .view-card { order: -1; }
+    .controls-panel > .sidebar-heading { order: 0; }
+    .controls-panel .sub-card:not(.view-card) { order: 1; }
     .u-center output { font-size: 15px; font-weight: 650; }
     .u-track:has(input:disabled) { opacity: .45; cursor: default; }
     .animation-controls > output { grid-column: 3; grid-row: 2; }
