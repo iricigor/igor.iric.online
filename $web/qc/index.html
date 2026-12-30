@@ -196,6 +196,12 @@
         <div class="note"><strong>Watch the shape change.</strong> Play the animation or drag the discriminant bar. The solid line is the current QC; select a card to hide or show a faint reference.</div>
       </aside>
     </main>
+    <button class="comments-preview" id="comments-open" type="button" aria-haspopup="dialog" aria-controls="comments-drawer">
+      <strong>Comments</strong>
+      <span id="latest-comment-text" translate="no">Loading the latest comment...</span>
+      <span id="latest-comment-author" translate="no" hidden></span>
+      <span class="comments-action">Read and comment &rarr;</span>
+    </button>
     <footer>
       <span>A circle is a special case of an ellipse.</span>
       <span>a = b = 1; p = 1/4, using x<sup>2</sup> = 4py.</span>
@@ -203,6 +209,14 @@
     </footer>
     <noscript><p>This interactive graph requires JavaScript. The three equations and their descriptions are listed above.</p></noscript>
   </div>
+  <dialog id="comments-drawer" aria-labelledby="comments-heading">
+    <div class="comments-header">
+      <h2 id="comments-heading">Comments</h2>
+      <button id="comments-close" type="button" class="icon-button" aria-label="Close comments" autofocus>&times;</button>
+    </div>
+    <p id="comments-status" role="status">Loading comments from GraphComment...</p>
+    <div id="graphcomment" translate="no"></div>
+  </dialog>
   <script src="i18n.js"></script>
   <script src="core.js"></script>
   <script src="view-2d.js"></script>
@@ -212,6 +226,7 @@
   <script src="view-2plus1d.js"></script>
   <script src="view-4d.js"></script>
   <script src="app.js"></script>
+  <script src="comments.js"></script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2489dc3543134474a4cf505719e2b08a"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

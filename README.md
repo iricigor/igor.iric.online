@@ -29,6 +29,20 @@ controls or math markup; dynamic labels use `qcI18n.t` at rendering time.
 Keep internal shape identifiers and playback states in English.
 Run the focused localization checks with `node --test tests\qc-i18n.test.cjs`.
 
+The QC page shows a compact latest-comment preview above the footer. Clicking it
+opens GraphComment in a modal drawer sliding in from the right; the close button,
+Escape, or clicking the backdrop dismisses it. The full embed loads on first open.
+It uses the public shortname `Igor-Iric-QC`. Configuration is in `$web/qc/comments.js`.
+The preview displays approved public comments as plain text, capped at 240
+characters, using GraphComment's site-wide recent-comments widget endpoint.
+Keep this GraphComment site dedicated to QC. All dimension views
+and PR previews share the stable thread UID `quadratic-curves` and canonical URL
+`https://igor.iric.online/qc/`; keep the UID unchanged so comments stay attached.
+The surrounding labels follow the page language; GraphComment manages its own
+interface and user content. If comments cannot load, a notice appears without
+blocking the explorer. Manage moderation in the GraphComment back-office.
+Run its focused checks with `node --test tests\qc-comments.test.cjs`.
+
 QC terminology was cross-checked against two sources per language for conics:
 
 | English | Serbian Latin | Czech |
