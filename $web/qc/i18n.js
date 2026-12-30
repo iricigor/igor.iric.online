@@ -6,6 +6,7 @@
     ['Comments', 'Komentari', 'Komentáře'],
     ['Close comments', 'Zatvori komentare', 'Zavřít komentáře'],
     ['Leave a comment', 'Ostavite komentar', 'Napsat komentář'],
+    ['GraphComment does not support Serbian. Its controls are shown in English.', 'GraphComment ne podržava srpski jezik. Njegove kontrole su prikazane na engleskom.', 'GraphComment nepodporuje srbštinu. Jeho ovládací prvky jsou zobrazeny v angličtině.'],
     ['Read and comment →', 'Čitaj i komentariši →', 'Číst a komentovat →'],
     ['Loading the latest comment...', 'Učitavanje najnovijeg komentara...', 'Načítání nejnovějšího komentáře...'],
     ['No comments yet. Start the discussion.', 'Još nema komentara. Započnite diskusiju.', 'Zatím žádné komentáře. Začněte diskuzi.'],

@@ -42,8 +42,11 @@ characters, using GraphComment's site-wide recent-comments widget endpoint.
 Keep this GraphComment site dedicated to QC. All dimension views
 and PR previews share the stable thread UID `quadratic-curves` and canonical URL
 `https://igor.iric.online/qc/`; keep the UID unchanged so comments stay attached.
-The surrounding labels follow the page language; GraphComment manages its own
-interface and user content. If comments cannot load, a notice appears without
+The surrounding labels and GraphComment controls follow the page language using
+GraphComment's documented `__semio__gcSetLang` command (Czech uses its `cz` code).
+GraphComment does not provide Serbian, so Serbian mode shows a translated notice
+and uses English widget controls. Language changes do not reload the discussion
+or translate user content. If comments cannot load, a notice appears without
 blocking the explorer. Manage moderation in the GraphComment back-office.
 Run its focused checks with `node --test tests\qc-comments.test.cjs`.
 

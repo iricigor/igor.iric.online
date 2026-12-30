@@ -3,8 +3,18 @@
   const status = document.getElementById('comments-status');
   const latestText = document.getElementById('latest-comment-text');
   const latestAuthor = document.getElementById('latest-comment-author');
+  const languageNote = document.getElementById('comments-language-note');
   let latestRequest = 0;
   let started = false;
+  let ready = false;
+
+  const syncLanguage = () => {
+    const language = window.qcI18n.language;
+    languageNote.hidden = language !== 'sr-Latn';
+    if (ready) window.__semio__gcSetLang(language === 'cs' ? 'cz' : 'en');
+  };
+  document.getElementById('language').addEventListener('change', syncLanguage);
+  syncLanguage();
 
   const setLatestMessage = message => {
     latestText.textContent = message;
@@ -87,6 +97,8 @@
     };
     window.__semio__onGcLoaded = () => {
       window.clearTimeout(timeout);
+      ready = true;
+      syncLanguage();
       status.hidden = true;
     };
     window.__semio__gcOnComment = comment => {

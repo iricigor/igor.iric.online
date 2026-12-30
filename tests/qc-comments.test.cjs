@@ -6,9 +6,9 @@ const { runInNewContext } = require('node:vm');
 
 const source = readFileSync(join(__dirname, '..', '$web', 'qc', 'comments.js'), 'utf8');
 
-function fixture(comments = []) {
+function fixture(comments = [], initialLanguage = 'en') {
   const elements = new Map();
-  for (const id of ['comments-status', 'comments-open', 'comments-menu-open', 'app-menu', 'comments-close', 'comments-drawer', 'latest-comment-text', 'latest-comment-author']) {
+  for (const id of ['comments-status', 'comments-language-note', 'language', 'comments-open', 'comments-menu-open', 'app-menu', 'comments-close', 'comments-drawer', 'latest-comment-text', 'latest-comment-author']) {
     const attributes = new Map();
     elements.set(id, {
       hidden: false, textContent: '', listeners: {},
@@ -28,8 +28,10 @@ function fixture(comments = []) {
   let onTimeout;
   let cleared = false;
   let translated = false;
+  const widgetLanguages = [];
   const window = {
-    qcI18n: { translateDOM: node => { if (node === status) translated = true; } },
+    qcI18n: { language: initialLanguage, translateDOM: node => { if (node === status) translated = true; } },
+    __semio__gcSetLang: language => widgetLanguages.push(language),
     setTimeout: (callback, delay) => { assert.equal(delay, 20000); onTimeout = callback; return 1; },
     clearTimeout: id => { assert.equal(id, 1); cleared = true; }
   };
@@ -54,7 +56,11 @@ function fixture(comments = []) {
   runInNewContext(source, { window, document, fetch, AbortSignal,
     console: { warn: (...args) => warnings.push(args) } });
   assert.equal(scripts.length, 0);
-  return { window, status, drawer, elements, scripts, requests, warnings,
+  return { window, status, drawer, elements, scripts, requests, warnings, widgetLanguages,
+    setLanguage: language => {
+      window.qcI18n.language = language;
+      elements.get('language').listeners.change();
+    },
     get script() { return scripts[0]; },
     open: () => elements.get('comments-open').listeners.click(),
     expire: () => onTimeout(),
@@ -109,6 +115,33 @@ test('opens the same drawer from the hamburger menu and closes the popover', () 
   f.elements.get('comments-close').listeners.click();
   f.open();
   assert.equal(f.drawer.open, true);
+  assert.equal(f.scripts.length, 1);
+});
+
+test('applies the selected language once the discussion is ready, with an explicit Serbian fallback', () => {
+  for (const [language, widgetLanguage] of [['en', 'en'], ['cs', 'cz'], ['sr-Latn', 'en']]) {
+    const f = fixture([], language);
+    assert.equal(f.elements.get('comments-language-note').hidden, language !== 'sr-Latn');
+    assert.deepEqual(f.widgetLanguages, []);
+    f.open();
+    assert.deepEqual(f.widgetLanguages, []);
+    f.window.__semio__onGcLoaded();
+    assert.deepEqual(f.widgetLanguages, [widgetLanguage]);
+  }
+});
+
+test('tracks language changes during loading and afterward without reloading the discussion', () => {
+  const f = fixture();
+  f.open();
+  f.setLanguage('cs');
+  assert.deepEqual(f.widgetLanguages, []);
+  f.window.__semio__onGcLoaded();
+  assert.deepEqual(f.widgetLanguages, ['cz']);
+  f.setLanguage('sr-Latn');
+  assert.equal(f.elements.get('comments-language-note').hidden, false);
+  f.setLanguage('en');
+  assert.equal(f.elements.get('comments-language-note').hidden, true);
+  assert.deepEqual(f.widgetLanguages, ['cz', 'en', 'en']);
   assert.equal(f.scripts.length, 1);
 });
 
