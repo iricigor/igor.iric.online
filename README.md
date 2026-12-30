@@ -83,6 +83,12 @@ or translate user content. If comments cannot load, a notice appears without
 blocking the explorer. Manage moderation in the GraphComment back-office.
 Run its focused checks with `node --test tests\qc-comments.test.cjs`.
 
+In 2D through 4D, the reference sidebar keeps degenerate quadrics in a compact
+disclosure. It contains only genuinely new quadratic degeneracies: crossing
+lines in 2D, a cone in 3D (including the 2+1D view), and two cone types in 4D.
+Linear lower-dimensional objects and extrusions from earlier dimensions are
+intentionally omitted.
+
 QC terminology was cross-checked against two sources per language for conics:
 
 | English | Serbian Latin | Czech |

@@ -7,9 +7,11 @@
     paraboloid: { q: [1, 1, 0], e: -1, f: 0, start: 1, color: '--parabola', name: 'Parabolic worldline', formula: 't = x² + y²', note: 'A point opens into an expanding circle.' },
     hyperB: { q: [-1, -1, 1], e: 0, f: 1, start: 1.5, color: '--hyperbola', name: 'Timelike hyperboloid', formula: 't² − x² − y² = 1', note: 'Circles disappear, then return.' },
     hyperA: { q: [1, 1, -1], e: 0, f: 1, start: .5, color: '--section', name: 'Spacelike hyperboloid', formula: 'x² + y² − t² = 1', note: 'A circle contracts, then expands.' },
-    saddle: { q: [1, -1, 0], e: -1, f: 0, start: .5, color: '--section', name: 'Moving hyperbola', formula: 't = x² − y²', note: 'Two branches pass through crossing lines.' }
+    saddle: { q: [1, -1, 0], e: -1, f: 0, start: .5, color: '--section', name: 'Moving hyperbola', formula: 't = x² − y²', note: 'Two branches pass through crossing lines.' },
+    cone: { q: [1, 1, -1], e: 0, f: 0, start: 1, color: '--section', name: 'Cone', formula: 'x² + y² − t² = 0', note: '' }
   };
-  const cards = Object.entries(shapes).map(([key, shape]) => shapeCard('data-time-shape', key, shape.color, shape.name, shape.formula, shape.note)).join('');
+  const cards = Object.entries(shapes).filter(([key]) => key !== 'cone')
+    .map(([key, shape]) => shapeCard('data-time-shape', key, shape.color, shape.name, shape.formula, shape.note)).join('');
 
   document.querySelector('main').insertAdjacentHTML('beforeend', `
     <section class="plot-panel" data-view="2+1d" hidden aria-labelledby="d21-plot-title">
@@ -39,6 +41,15 @@
     <aside class="reference-panel" data-view="2+1d" hidden aria-labelledby="d21-reference-heading">
       <h2 class="sidebar-heading" id="d21-reference-heading">Curves moving through time</h2>
       <div class="panel-body">${cards}</div>
+      <details class="degenerate-disclosure">
+        <summary>Degenerate surfaces <sup class="degenerate-help" title="Only genuinely new quadratic degeneracies are shown. Linear lower-dimensional objects and extrusions of earlier shapes are excluded." aria-label="About degenerate surfaces">*</sup></summary>
+        <div class="degenerate-list">
+          <button type="button" class="degenerate-shape" data-time-shape="cone" aria-pressed="false" style="--color: var(--section)">
+            <span class="degenerate-name"><span class="dot"></span>Cone</span>
+            <span class="degenerate-formula">x² + y² − t² = 0</span>
+          </button>
+        </div>
+      </details>
       <div class="note"><strong>Time is the third variable.</strong> Every frame is a full 2D cross-section at one fixed value of t.</div>
     </aside>`);
 

@@ -79,7 +79,7 @@
       <h2 class="sidebar-heading">Only in 4D</h2>
       ${cardList(true)}
       <details class="degenerate-disclosure">
-        <summary>Degenerate hypersurfaces</summary>
+        <summary>Degenerate hypersurfaces <sup class="degenerate-help" title="Only genuinely new quadratic degeneracies are shown. Linear lower-dimensional objects and extrusions of earlier shapes are excluded." aria-label="About degenerate hypersurfaces">*</sup></summary>
         <div class="degenerate-list">${degenerateList}</div>
       </details>
     </aside>`);

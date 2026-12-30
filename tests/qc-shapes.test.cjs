@@ -31,7 +31,7 @@ function fixture() {
     if (!ids.has(id)) ids.set(id, node());
     return ids.get(id);
   };
-  const controls = node(), panel = node(), plot = node(), thumb = node(), track = node();
+  const controls = node(), panel = node(), plot = node(), thumb = node(), track = node(), degenerate = node();
   const cards = ['circle', 'parabola', 'hyperbola'].map(key => {
     const card = node(), badge = node();
     card.dataset.curve = key;
@@ -51,7 +51,8 @@ function fixture() {
     querySelectorAll: selector => selector === '[data-curve]' ? cards : axes,
     querySelector: selector => ({
       '.reference-panel[data-view="2d"]': panel,
-      '.plot-panel': plot, '.u-thumb': thumb, '.u-track': track
+      '.plot-panel': plot, '.u-thumb': thumb, '.u-track': track,
+      '[data-degenerate-curve]': degenerate
     })[selector],
     addEventListener() {}
   };
@@ -74,7 +75,7 @@ function fixture() {
   };
   runInNewContext(load('view-2d.js'), context);
   return {
-    get, cards, panel, plot, frames, detents, view: window.qcViews['2d'],
+    get, cards, panel, plot, frames, detents, degenerate, view: window.qcViews['2d'],
     i18n: window.qcI18n,
     pressed: () => cards.filter(card => card.getAttribute('aria-pressed') === 'true').map(card => card.dataset.curve),
     compare(enabled) { get('compare-references').checked = enabled; get('compare-references').fire('change'); },
@@ -132,6 +133,17 @@ test('shape clicks pause playback, seek canonical curves and synchronize selecti
   assert.deepEqual(state.pressed(), []);
   state.slide(0);
   assert.deepEqual(state.pressed(), ['parabola']);
+});
+
+test('2D selects the genuinely new crossing-lines degeneracy', () => {
+  const state = fixture();
+  state.degenerate.fire('click');
+  assert.equal(state.degenerate.getAttribute('aria-pressed'), 'true');
+  assert.equal(state.get('current-equation').textContent, 'x² − y² = 0');
+  assert.equal(state.get('current-type').textContent, 'Two crossing lines');
+  assert.deepEqual(state.pressed(), []);
+  state.slide(-.4);
+  assert.equal(state.degenerate.getAttribute('aria-pressed'), 'false');
 });
 
 test('comparison restores independent visibility and resets all references when re-enabled', () => {
