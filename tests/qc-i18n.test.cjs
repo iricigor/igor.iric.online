@@ -63,6 +63,18 @@ test('formats translated status messages and preserves equations and unsupported
   assert.equal(t('Show {label}: {name}', { label: 't = −1', name: t('Point') }), 'Zobrazit t = −1: Bod');
 });
 
+test('translates settings group headings in every supported language', () => {
+  const { setLanguage, t } = fixture();
+  for (const [language, expected] of [
+    ['en', ['Appearance', 'Visualization', 'About']],
+    ['sr-Latn', ['Izgled', 'Vizualizacija', 'Informacije']],
+    ['cs', ['Vzhled', 'Vizualizace', 'Informace']]
+  ]) {
+    setLanguage(language);
+    assert.deepEqual(['Appearance', 'Visualization', 'About'].map(heading => t(heading)), expected);
+  }
+});
+
 test('uses the right intersection plural forms, including zero and more than four', () => {
   const { setLanguage, intersections } = fixture();
   const cases = [
