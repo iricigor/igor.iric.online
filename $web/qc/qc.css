@@ -237,9 +237,13 @@ summary { cursor: pointer; }
 .reference-panel .curve[aria-pressed="false"] .curve-top { border-color: var(--stroke); }
 .reference-panel .state { position: absolute; top: -1px; right: 12px; transform: translateY(-50%); padding: 0 8px; border: 1px solid var(--color); border-radius: 999px; background: var(--surface); line-height: 16px; font-weight: 650; }
 .reference-panel .curve[aria-pressed="false"] .state { border-color: var(--stroke); }
-.reference-panel[data-view="3d"] .curve[aria-pressed="true"] { border: 2px solid var(--color); padding-inline: 11px; background: color-mix(in srgb, var(--color) 18%, var(--surface)); box-shadow: 0 0 14px color-mix(in srgb, var(--color) 45%, transparent); }
-.reference-panel[data-view="3d"] .curve[aria-pressed="true"] .curve-top { background: var(--color); color: var(--on-brand); }
-.reference-panel[data-view="3d"] .curve[aria-pressed="true"] .dot { background: var(--on-brand); }
+.reference-panel:not([data-compare-references="true"]) .curve[aria-pressed="true"] { border: 2px solid var(--color); padding-inline: 11px; }
+.reference-panel:is([data-view="3d"], [data-view="4d"]) .curve[aria-pressed="true"] { background: color-mix(in srgb, var(--color) 18%, var(--surface)); box-shadow: 0 0 14px color-mix(in srgb, var(--color) 45%, transparent); }
+.reference-panel:is([data-view="3d"], [data-view="4d"]) .curve[aria-pressed="true"] .curve-top { background: var(--color); color: var(--on-brand); }
+.reference-panel:is([data-view="3d"], [data-view="4d"]) .curve[aria-pressed="true"] .dot { background: var(--on-brand); }
+.reference-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 12px 12px 4px; }
+.reference-heading .sidebar-heading { min-width: 0; padding: 0; line-height: 20px; }
+.reference-mode { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 11px; line-height: 20px; white-space: nowrap; cursor: pointer; }
 .reference-panel .formula { margin: 2px 0 4px; }
 .note { padding: 0 12px 12px; font-size: 11px; line-height: 16px; color: var(--muted); }
 .note strong { color: var(--ink); font-weight: 600; }

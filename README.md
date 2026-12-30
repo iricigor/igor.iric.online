@@ -8,6 +8,19 @@ Their footers link to the Cloudflare analytics dashboard (requires Cloudflare ac
 
 In `/qc/`, the 2+1D and 3+1D Moment in time sliders briefly pause at
 -1, 0, and +1 while dragging or playing. Other slice sliders retain their zero-only stop.
+Selected shape cards in 1D, 2D, and 2+1D use bold, solid borders in the graph's
+shape color, with neutral name badges and filled colored dots. Selected 3D and
+4D cards also have tinted containers and filled name badges. Inactive cards
+have dashed borders and hollow dots.
+2D starts with a single solid curve. Selecting a shape pauses morph playback
+and sets its canonical discriminant: Circle +1, Parabola 0, Hyperbola -1.
+Intermediate morphs have no selected card. The Select multiple switch in the
+top-right corner of the shapes heading shows all three references initially, then allows independent
+visibility toggles with Visible/Hidden badges. Turning it off hides the
+references without changing the current curve. The mode survives dimension-tab
+changes but is not saved across page loads; Reset restores single-shape mode.
+With discriminant animation off, single-shape mode retains a solid canonical
+curve; comparison mode preserves the reference-only plot.
 Dimension tabs have stable geometric icons and pale bottom gradients (25% color,
 fully transparent two-thirds of the way up). The 4D tab keeps its paired-cube
 icon and purple tint when renamed 3+1D in space/time mode; blue marks the selected tab.
