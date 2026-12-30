@@ -1,0 +1,77 @@
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { test } = require('node:test');
+const { runInNewContext } = require('node:vm');
+
+const source = readFileSync(join(__dirname, '..', '$web', 'qc', 'i18n.js'), 'utf8');
+
+function fixture() {
+  const text = (value, skipped = false) => ({
+    textContent: value,
+    parentElement: { closest: () => skipped }
+  });
+  const nodes = [text('  Circle\n'), text('x² + y² = 1'), text('Circle', true)];
+  const attributes = new Map([['aria-label', 'Menu'], ['title', 'Circle']]);
+  const element = {
+    getAttribute: name => attributes.get(name) ?? null,
+    setAttribute: (name, value) => attributes.set(name, value)
+  };
+  const document = {
+    body: { querySelectorAll: () => [element] },
+    documentElement: { style: { setProperty() {} } },
+    createTreeWalker() {
+      let index = 0;
+      return {
+        nextNode() { this.currentNode = nodes[index++]; return this.currentNode; }
+      };
+    }
+  };
+  const window = {};
+  runInNewContext(source, { window, document, NodeFilter: { SHOW_TEXT: 4 } });
+  return { ...window.qcI18n, nodes, element, document };
+}
+
+test('switches static text and attributes repeatedly without changing math or whitespace', () => {
+  const { setLanguage, translateDOM, nodes, element } = fixture();
+  for (const [language, circle, menu] of [
+    ['sr-Latn', 'Kružnica', 'Meni'],
+    ['cs', 'Kružnice', 'Nabídka'],
+    ['en', 'Circle', 'Menu'],
+    ['sr-Latn', 'Kružnica', 'Meni']
+  ]) {
+    setLanguage(language);
+    translateDOM();
+    assert.equal(nodes[0].textContent, `  ${circle}\n`);
+    assert.equal(nodes[1].textContent, 'x² + y² = 1');
+    assert.equal(nodes[2].textContent, 'Circle');
+    assert.equal(element.getAttribute('aria-label'), menu);
+    assert.equal(element.getAttribute('title'), circle);
+  }
+});
+
+test('formats translated status messages and preserves equations and unsupported languages', () => {
+  const { setLanguage, t, document } = fixture();
+  setLanguage('sr-Latn');
+  assert.equal(t('Discriminant {value}, {type}', { value: '−1.00', type: t('Hyperbola') }), 'Diskriminanta −1.00, Hiperbola');
+  assert.equal(t('x² + y² = 1'), 'x² + y² = 1');
+  assert.equal(setLanguage('sr'), false);
+  assert.equal(document.documentElement.lang, 'sr-Latn');
+  assert.equal(t('Circle'), 'Kružnica');
+  setLanguage('cs');
+  assert.equal(t('Fixed variable: {name}', { name: 't' }), 'Pevná proměnná: t');
+  assert.equal(t('Show {label}: {name}', { label: 't = −1', name: t('Point') }), 'Zobrazit t = −1: Bod');
+});
+
+test('uses the right intersection plural forms, including zero and more than four', () => {
+  const { setLanguage, intersections } = fixture();
+  const cases = [
+    ['en', ['0 intersections', '1 intersection', '2 intersections', '4 intersections', '5 intersections']],
+    ['sr-Latn', ['0 preseka', '1 presek', '2 preseka', '4 preseka', '5 preseka']],
+    ['cs', ['0 průsečíků', '1 průsečík', '2 průsečíky', '4 průsečíky', '5 průsečíků']]
+  ];
+  for (const [language, expected] of cases) {
+    setLanguage(language);
+    assert.deepEqual([0, 1, 2, 4, 5].map(intersections), expected);
+  }
+});

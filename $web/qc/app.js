@@ -1,5 +1,6 @@
 // Theme, menu and switching between views.
 (() => {
+  const { t, translateDOM, setLanguage } = window.qcI18n;
   function setTheme(dark) {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.querySelectorAll('.portraits img').forEach(img => {
@@ -28,7 +29,13 @@
   const fields = [document.querySelector('.eyebrow'), document.getElementById('page-title'), document.querySelector('.intro p'), ...[...document.querySelectorAll('footer span')].slice(0, 2)];
   const flat = fields.map(node => node.innerHTML);
   const spaceTime = document.getElementById('opt-space-time');
+  const language = document.getElementById('language');
   let current = '2d';
+  function intro() {
+    const view = qcViews[current];
+    if (view.title) [view.eyebrow, view.title, view.lead, ...view.footer].forEach((text, i) => { fields[i].textContent = t(text); });
+    else fields.forEach((node, i) => { node.innerHTML = flat[i]; translateDOM(node); });
+  }
   function show(name) {
     if (!spaceTime.checked && name === '2+1d') name = '2d';
     qcViews[current].leave();
@@ -36,10 +43,22 @@
     document.querySelectorAll('[data-view]').forEach(node => { node.hidden = node.dataset.view !== name; });
     tabs.forEach(tab => tab.dataset.tab === name ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current'));
     const view = qcViews[name];
-    if (view.title) [view.eyebrow, view.title, view.lead, ...view.footer].forEach((text, i) => { fields[i].textContent = text; });
-    else fields.forEach((node, i) => { node.innerHTML = flat[i]; });
+    intro();
     view.enter();
   }
+  function localize() {
+    setLanguage(language.value);
+    document.getElementById('language-flag').src = `flags/${{ en: 'gb', 'sr-Latn': 'rs', cs: 'cz' }[language.value]}.svg`;
+    translateDOM();
+    Object.values(qcViews).forEach(view => view.localize());
+    intro();
+  }
+  const savedLanguage = localStorage.getItem('qc-language');
+  language.value = ['en', 'sr-Latn', 'cs'].includes(savedLanguage) ? savedLanguage : 'en';
+  language.addEventListener('change', () => {
+    localize();
+    localStorage.setItem('qc-language', language.value);
+  });
   function syncSpaceTime() {
     document.documentElement.dataset.spaceTime = String(spaceTime.checked);
     document.querySelector('[data-tab="2+1d"]').hidden = !spaceTime.checked;
@@ -55,5 +74,6 @@
   spaceTime.checked = localStorage.getItem('qc-space-time') === 'true';
   spaceTime.addEventListener('change', syncSpaceTime);
   syncSpaceTime();
+  localize();
   fromHash();
 })();

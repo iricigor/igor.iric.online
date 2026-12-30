@@ -1,4 +1,5 @@
 (() => {
+  const { t } = window.qcI18n;
   const { sample, element, arrowHead, bindZeroDetent } = window.qcCore;
   document.querySelector('main').insertAdjacentHTML('beforeend', `
     <section class="plot-panel" data-view="1d" hidden aria-labelledby="d1-plot-title">
@@ -68,7 +69,7 @@
     const scale = 320 / range;
     const px = x => 352 + x * scale;
     document.getElementById('d1-extent-value').textContent = `\u00b1${range}`;
-    extent.setAttribute('aria-valuetext', `From minus ${range} to plus ${range}`);
+    extent.setAttribute('aria-valuetext', t('From minus {range} to plus {range}', { range }));
     const color = k > 0 ? 'var(--circle)' : k === 0 ? 'var(--parabola)' : 'var(--hyperbola)';
     const text = { fill: 'var(--muted)', 'font-size': 15, 'text-anchor': 'middle' };
     svg.replaceChildren();
@@ -95,21 +96,24 @@
       if (k === 0) svg.append(element('circle', { cx: px(x), cy: 352, r: 21, fill: 'none', stroke: color, 'stroke-width': 2.5 }));
       svg.append(element('circle', { cx: px(x), cy: 352, r: 12, fill: color }));
     }
-    if (!roots.length) svg.append(element('text', { x: 352, y: 640, ...text, 'font-size': 22 }, 'No real points'));
+    if (!roots.length) svg.append(element('text', { x: 352, y: 640, ...text, 'font-size': 22 }, t('No real points')));
 
     const formatted = (k > 0 ? '+' : k < 0 ? '\u2212' : '') + Math.abs(k).toFixed(2);
-    const type = k > 0 ? 'Two points' : k === 0 ? 'One double point' : 'Empty set';
+    const type = t(k > 0 ? 'Two points' : k === 0 ? 'One double point' : 'Empty set');
     document.getElementById('d1-value').textContent = formatted;
     input.closest('.controls-panel').style.setProperty('--accent', color);
     const status = document.getElementById('d1-type');
     status.textContent = `${type} \u00b7 \u0394 = 4k = ${k < 0 ? '\u2212' : ''}${Math.abs(4 * k).toFixed(2)}`;
     status.style.setProperty('--active-color', color);
     document.getElementById('d1-equation').textContent = `x\u00b2 = ${formatted.replace('+', '')}`;
-    document.getElementById('d1-roots').textContent = k > 0 ? `x = \u00b1${root.toFixed(3)}` : k === 0 ? 'x = 0 (twice)' : 'No real x has a negative square.';
-    input.setAttribute('aria-valuetext', `k equals ${formatted}, ${type}`);
+    document.getElementById('d1-roots').textContent = k > 0 ? `x = \u00b1${root.toFixed(3)}` : t(k === 0 ? 'x = 0 (twice)' : 'No real x has a negative square.');
+    input.setAttribute('aria-valuetext', t('k equals {value}, {type}', { value: formatted, type }));
     cards.forEach(card => card.setAttribute('aria-pressed', String(Number(card.dataset.k) === k || (card.dataset.k === '1' && k > 0))));
   }
-  function label() { playButton.textContent = playButton.title = playButton.dataset.state = frame !== null ? 'Pause' : elapsed >= total ? 'Replay' : 'Play'; }
+  function label() {
+    playButton.dataset.state = frame !== null ? 'Pause' : elapsed >= total ? 'Replay' : 'Play';
+    playButton.textContent = playButton.title = t(playButton.dataset.state);
+  }
   function stop() {
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null;
@@ -149,6 +153,7 @@
     title: 'Same degree. Just points.',
     lead: 'With only x left, a quadratic equation marks points: two of them for x\u00b2 = 1, and one doubled point for x\u00b2 = 0.',
     footer: ['x\u00b2 = \u22121 has no real solution.', 'For x\u00b2 \u2212 k = 0, b\u00b2 \u2212 4ac = 4k.'],
+    localize: () => { draw(); label(); },
     enter: draw,
     leave: () => { stop(); detent.cancel(); }
   };

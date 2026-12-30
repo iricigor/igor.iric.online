@@ -1,4 +1,5 @@
 (() => {
+  const { t } = window.qcI18n;
   const { realRoots, formatDelta, bindZeroDetent, bindUTrack } = window.qcCore;
   const {
     shapeCard, rangeCard, context, css, stroke, dot, watermark, redrawOnChange,
@@ -211,20 +212,20 @@
     const [flat, small] = context(slice), at = sliceAxes(flat, small, range);
     const { name, point } = sectionName(shape, axis, value);
     const shown = point ? Math.abs(point[1]) <= range : lines.some(points => points.length > 1);
-    if (shown && name) watermark(flat, name, small / 2, small * .94, Math.max(11, Math.round(small * .1)), small * .96);
+    if (shown && name) watermark(flat, t(name), small / 2, small * .94, Math.max(11, Math.round(small * .1)), small * .96);
     for (const points of lines) stroke(flat, points.map(([x, y, z]) => at(axis === 'x' ? [-z, y] : [x, -z])), purple, 2);
     if (shown && point) dot(flat, at(point), 3, purple);
     const signed = (value > 0 ? '+' : '') + value.toFixed(2);
-    $('d3-slice-label').textContent = `${axis === 'y' ? 'z' : axis} = ${signed}${shown || (shape.planes && name) ? '' : ' \u00b7 empty'}`;
-    $('d3-k-value').textContent = sliced ? signed : 'Off';
-    $('d3-value').textContent = !sEnabled.checked ? 'Off' : extra ? '\u2014' : formatDelta(shape.delta);
+    $('d3-slice-label').textContent = `${axis === 'y' ? 'z' : axis} = ${signed}${shown || (shape.planes && name) ? '' : ` \u00b7 ${t('empty')}`}`;
+    $('d3-k-value').textContent = sliced ? signed : t('Off');
+    $('d3-value').textContent = !sEnabled.checked ? t('Off') : extra ? '\u2014' : formatDelta(shape.delta);
     const position = Number(s.value);
     thumb.style.left = `${Math.min(100, Math.max(0, (position + 1) * 50))}%`;
     thumb.style.top = `${Math.max(0, Math.abs(position) - 1) * 100}%`;
     thumb.style.background = `var(${shape.color})`;
     s.closest('.controls-panel').style.setProperty('--accent', `var(${shape.color})`);
     const status = $('d3-type');
-    status.textContent = extra ? shape.name : `${shape.name} \u00b7 \u0394 = ${formatDelta(shape.delta)}`;
+    status.textContent = extra ? t(shape.name) : `${t(shape.name)} \u00b7 \u0394 = ${formatDelta(shape.delta)}`;
     status.style.setProperty('--active-color', `var(${shape.color})`);
     $('d3-equation').textContent = shape.equation;
     cards.forEach(item => {
@@ -234,7 +235,10 @@
   }
   const buttons = { s: $('d3-play'), k: $('d3-k-play') };
   const labels = () => {
-    for (const key in play) buttons[key].textContent = buttons[key].title = buttons[key].dataset.state = play[key] === null ? 'Play' : 'Pause';
+    for (const key in play) {
+      buttons[key].dataset.state = play[key] === null ? 'Play' : 'Pause';
+      buttons[key].textContent = buttons[key].title = t(buttons[key].dataset.state);
+    }
   };
   function tick(time) {
     frame = null;
@@ -301,7 +305,7 @@
     k.min = -range;
     k.max = range;
     $('d3-extent-value').textContent = `\u00b1${range}`;
-    extent.setAttribute('aria-valuetext', `From minus ${range} to plus ${range} on all three axes`);
+    extent.setAttribute('aria-valuetext', t('From minus {range} to plus {range} on all three axes', { range }));
     draw();
   }
   extent.addEventListener('input', applyExtent);
@@ -329,6 +333,10 @@
     title: 'Curves become surfaces.',
     lead: 'Spin the circle, parabola, and hyperbola around the vertical axis to get quadric surfaces, then slice them back into curves.',
     footer: ['A slice of a quadric surface is a conic.', 'In 3D, z is the vertical axis.'],
+    localize: () => {
+      extent.setAttribute('aria-valuetext', t('From minus {range} to plus {range} on all three axes', { range }));
+      labels(); draw();
+    },
     enter: () => { active = true; draw(); run(); },
     leave: () => {
       active = false;

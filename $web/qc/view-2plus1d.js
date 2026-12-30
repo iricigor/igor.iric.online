@@ -1,4 +1,5 @@
 (() => {
+  const { t } = window.qcI18n;
   const { shapeCard, rangeCard, context, css, stroke, arrow, dot, redrawOnChange } = window.qcCanvas;
   const shapes = {
     sphere: { q: [1, 1, 1], e: 0, f: 1, start: .5, color: '--circle', name: 'Hypersphere', formula: 'x² + y² + t² = 1', note: 'A circle grows, then shrinks.' },
@@ -120,16 +121,16 @@
       const at = Number(button.dataset.time);
       paint(button.querySelector('canvas'), at, true);
       button.setAttribute('aria-pressed', String(Math.abs(Number(time.value) - at) < .01));
-      button.title = `Show t = ${at}`;
+      button.title = t('Show t = {value}', { value: at });
     });
     $('d21-time-value').textContent = number(current.at);
-    $('d21-type').textContent = curve.name;
+    $('d21-type').textContent = t(curve.name);
     $('d21-type').style.setProperty('--active-color', `var(${current.color})`);
-    $('d21-equation').textContent = `${current.name}: ${current.formula}`;
+    $('d21-equation').textContent = `${t(current.name)}: ${current.formula}`;
     $('d21-state').textContent = curve.name === 'Empty'
-      ? `At t = ${current.at.toFixed(2)}, this equation has no points on the plane.`
-      : 'Drag or play to move through time. The x-y plane is fixed.';
-    canvas.setAttribute('aria-label', `${current.name} at time ${current.at.toFixed(2)}: ${curve.name}`);
+      ? t('At t = {value}, this equation has no points on the plane.', { value: current.at.toFixed(2) })
+      : t('Drag or play to move through time. The x-y plane is fixed.');
+    canvas.setAttribute('aria-label', t('{name} at time {value}: {curve}', { name: t(current.name), value: current.at.toFixed(2), curve: t(curve.name) }));
     time.closest('.controls-panel').style.setProperty('--accent', `var(${current.color})`);
     cardsOnPage.forEach(card => card.setAttribute('aria-pressed', String(card.dataset.timeShape === key)));
   }
@@ -139,7 +140,11 @@
     last = null;
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null;
-    playButton.textContent = playButton.title = playButton.dataset.state = 'Play';
+    label();
+  }
+  function label() {
+    playButton.dataset.state = elapsed === null ? 'Play' : 'Pause';
+    playButton.textContent = playButton.title = t(playButton.dataset.state);
   }
   function tick(now) {
     frame = null;
@@ -155,7 +160,7 @@
     if (elapsed !== null) { stop(); return; }
     if (Number(time.value) >= range) time.value = -range;
     elapsed = (Number(time.value) + range) * 4000 / range;
-    playButton.textContent = playButton.title = playButton.dataset.state = 'Pause';
+    label();
     frame = requestAnimationFrame(tick);
   }
 
@@ -193,6 +198,7 @@
     title: 'A curve, frame by frame.',
     lead: 'Fix a moment in time and the 2+1D equation leaves a curve on the x-y plane. Play time to watch the shape appear, change, or disappear.',
     footer: ['Each frame is a 2D slice of a 2+1D equation.', 'Time moves; the coordinate plane stays fixed.'],
+    localize: () => { label(); draw(); },
     enter: () => { active = true; draw(); },
     leave: () => { active = false; stop(); }
   };

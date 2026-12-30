@@ -1,4 +1,5 @@
 (() => {
+  const { t } = window.qcI18n;
   const { realRoots, bindZeroDetent } = window.qcCore;
   const {
     shapeCard, rangeCard, context, css, stroke, dot, watermark, redrawOnChange,
@@ -185,7 +186,7 @@
     // The frames don't depend on k, so moving it leaves them as they are.
     const inputs = JSON.stringify([
       key, fixed, range, pose.yaw, pose.pitch, light.checked, document.documentElement.dataset.theme,
-      window.devicePixelRatio, targets.map(target => [target.clientWidth, target.clientHeight])
+      window.devicePixelRatio, window.qcI18n.language, targets.map(target => [target.clientWidth, target.clientHeight])
     ]);
     if (inputs !== filmDrawn) frames.forEach((button, i) => {
       const value = frameValue(i), solid = reduce(value), name = solidName(solid);
@@ -195,8 +196,8 @@
       if (name === 'Point') dot(ctx, [size / 2, size / 2], 3, color);
       const label = `${fixed} = ${number(value)}`;
       button.querySelector('span').textContent = label;
-      button.title = `${label}: ${name}`;
-      button.setAttribute('aria-label', `Show ${label}: ${name}`);
+      button.title = `${label}: ${t(name)}`;
+      button.setAttribute('aria-label', t('Show {label}: {name}', { label, name: t(name) }));
     });
     filmDrawn = inputs;
     frames.forEach((button, i) => button.setAttribute('aria-pressed', String(Math.abs(Number(k.value) - frameValue(i)) < .005)));
@@ -219,7 +220,7 @@
     fill(ctx, quads);
     if (name === 'Point') dot(ctx, [size / 2, size / 2], 4, color);
     if (sliced) for (const points of curve.solid) stroke(ctx, points.map(project), purple, 3);
-    watermark(ctx, name, size * .3, size * .95, Math.max(14, Math.round(size * .045)), size * .55);
+    watermark(ctx, t(name), size * .3, size * .95, Math.max(14, Math.round(size * .045)), size * .55);
 
     slice.closest('.inset').hidden = !sliced;
     const [flat, small] = context(slice), at = sliceAxes(flat, small, range);
@@ -227,20 +228,20 @@
     flat.font = 'italic 11px serif';
     flat.fillText(curve.names[0], small - 9, small / 2 - 6);
     flat.fillText(curve.names[1], small / 2 + 6, 10);
-    if (!curve.empty) watermark(flat, curve.name, small / 2, small * .94, Math.max(11, Math.round(small * .1)), small * .96);
+    if (!curve.empty) watermark(flat, t(curve.name), small / 2, small * .94, Math.max(11, Math.round(small * .1)), small * .96);
     for (const points of curve.flat) stroke(flat, points.map(at), purple, 2);
     if (curve.point) dot(flat, at(curve.point), 3, purple);
 
-    $('d4-slice-label').textContent = `${solid.names[index]} = ${signed(cut)}${curve.empty ? ' · empty' : ''}`;
+    $('d4-slice-label').textContent = `${solid.names[index]} = ${signed(cut)}${curve.empty ? ` · ${t('empty')}` : ''}`;
     $('d4-k-label').textContent = document.documentElement.dataset.spaceTime === 'true'
-      ? 'Moment in time'
-      : `Fixed variable: ${solid.fixed}`;
+      ? t('Moment in time')
+      : t('Fixed variable: {name}', { name: solid.fixed });
     $('d4-k-value').textContent = signed(value);
-    $('d4-m-value').textContent = sliced ? signed(cut) : 'Off';
+    $('d4-m-value').textContent = sliced ? signed(cut) : t('Off');
     secondInputs.forEach((input, i) => { input.nextElementSibling.textContent = solid.names[i]; });
     k.closest('.controls-panel').style.setProperty('--accent', `var(${shapes[key].color})`);
     const status = $('d4-type');
-    status.textContent = name;
+    status.textContent = t(name);
     status.style.setProperty('--active-color', `var(${shapes[key].color})`);
     $('d4-equation').textContent = equationText(solid);
     cards.forEach(item => item.setAttribute('aria-pressed', String(item.dataset.shape === key)));
@@ -251,7 +252,8 @@
   const labels = () => {
     for (const id in play) {
       const button = $(`d4-${id}-play`);
-      button.textContent = button.title = button.dataset.state = play[id] === null ? 'Play' : 'Pause';
+      button.dataset.state = play[id] === null ? 'Play' : 'Pause';
+      button.textContent = button.title = t(button.dataset.state);
     }
   };
   function tick(time) {
@@ -300,11 +302,9 @@
     fixedInputs.forEach(input => { input.disabled = on; });
     const fieldset = fixedInputs[0].closest('fieldset');
     fieldset.hidden = on;
-    fieldset.title = on ? 'Time is fixed as the changing variable in the 3+1D view.' : '';
+    fieldset.title = on ? t('Time is fixed as the changing variable in the 3+1D view.') : '';
     fieldset.setAttribute('aria-disabled', String(on));
-    $('d4-controls-heading').textContent = on ? 'Time' : 'Animations';
-    $('d4-plot-title').textContent = on ? 'The 3D frame at time t' : 'The 3D slice';
-    $('d4-reference-heading').textContent = on ? 'Surfaces evolving through time' : '4D shapes';
+    localizeHeadings();
     window.qcViews['4d'].eyebrow = on ? 'Three dimensions of space. One of time.' : 'Four variables. One slice at a time.';
     window.qcViews['4d'].title = on ? 'Space, frame by frame.' : 'Surfaces that change.';
     window.qcViews['4d'].lead = on
@@ -314,6 +314,12 @@
       ? ['Each frame is a 3D slice of a 3+1D equation.', 'Time moves; the three spatial dimensions stay fixed.']
       : ['A slice of a 4D quadric is a 3D quadric.', 'Fix one variable; watch the other three.'];
     draw();
+  }
+  function localizeHeadings() {
+    const on = document.documentElement.dataset.spaceTime === 'true';
+    $('d4-controls-heading').textContent = t(on ? 'Time' : 'Animations');
+    $('d4-plot-title').textContent = t(on ? 'The 3D frame at time t' : 'The 3D slice');
+    $('d4-reference-heading').textContent = t(on ? 'Surfaces evolving through time' : '4D shapes');
   }
   window.addEventListener('qc-space-time-change', syncSpaceTime);
   mEnabled.addEventListener('change', syncEnabled);
@@ -338,7 +344,7 @@
       sliders[id].max = range;
     }
     $('d4-extent-value').textContent = `±${range}`;
-    extent.setAttribute('aria-valuetext', `From minus ${range} to plus ${range} on all axes`);
+    extent.setAttribute('aria-valuetext', t('From minus {range} to plus {range} on all axes', { range }));
     draw();
   }
   extent.addEventListener('input', applyExtent);
@@ -360,6 +366,10 @@
     title: 'Surfaces that change.',
     lead: 'Fix one of the four variables and a 3D surface remains. Move that value to watch the 4D shape pass through our space.',
     footer: ['A slice of a 4D quadric is a 3D quadric.', 'Fix one variable; watch the other three.'],
+    localize: () => {
+      extent.setAttribute('aria-valuetext', t('From minus {range} to plus {range} on all axes', { range }));
+      localizeHeadings(); labels(); draw();
+    },
     enter: () => { active = true; filmDrawn = null; draw(); run(); },
     leave: () => {
       active = false;
