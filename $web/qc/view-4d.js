@@ -21,7 +21,7 @@
     <output id="${id}-value" for="${id}"></output>
     <button type="button" class="reset" id="${id}-play">Play</button>`;
 
-  const onlyHere = ['hyperC', 'saddle'];
+  const onlyHere = ['hyperC'];
   const cardList = only => `<div class="panel-body">${Object.entries(shapes).filter(([key]) => onlyHere.includes(key) === only)
     .map(([key, shape]) => shapeCard('data-shape', key, shape.color, shape.name, shape.formula, shape.note)).join('')}
       </div>`;
