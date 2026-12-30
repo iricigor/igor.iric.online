@@ -213,11 +213,10 @@
     spaceAxes(ctx, project, range, ['x', 'y', 'z']);
     const purple = css('--section'), sliced = kEnabled.checked;
     const quads = paint(patches(shape), project, unit, css(shape.color), light.checked);
-    if (sliced) quads.push(...slicingPlane(range, project, (u, v) => axis === 'x' ? [value, u, v] : [u, value, v]));
-    fill(ctx, quads);
+    const plane = sliced ? slicingPlane(range, project, (u, v) => axis === 'x' ? [value, u, v] : [u, value, v]) : [];
     const lines = sliced ? section(shape, axis, value) : [];
+    fill(ctx, quads, plane, lines.map(points => points.map(project)));
     slice.closest('.inset').hidden = !sliced;
-    for (const points of lines) stroke(ctx, points.map(project), purple, 3);
 
     const [flat, small] = context(slice), at = sliceAxes(flat, small, range);
     const { name, point } = sectionName(shape, axis, value);

@@ -24,6 +24,10 @@ references without changing the current curve. The mode survives dimension-tab
 changes but is not saved across page loads; Reset restores single-shape mode.
 With discriminant animation off, single-shape mode retains a solid canonical
 curve; comparison mode preserves the reference-only plot.
+The 3D slicing plane (including the second slice in 4D) splits surface patches
+at the cut. The far surface, plane and intersection, then near surface are
+painted in order, so the far side of the intersection is obscured rather than
+floating above the shape. The inset retains the complete 2D section.
 Dimension tabs have stable geometric icons and pale bottom gradients (25% color,
 fully transparent two-thirds of the way up). The 4D tab keeps its paired-cube
 icon and purple tint when renamed 3+1D in space/time mode; blue marks the selected tab.

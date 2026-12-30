@@ -226,14 +226,13 @@
     const color = css(shapes[key].color), purple = css('--section');
     spaceAxes(ctx, project, range, solid.names);
     const quads = paint(patches(solid, 30, 40), project, unit, color, light.checked);
-    if (sliced) quads.push(...slicingPlane(range, project, (u, v) => {
+    const plane = sliced ? slicingPlane(range, project, (u, v) => {
       const triple = [u, v];
       triple.splice(index, 0, cut);
       return place(triple);
-    }));
-    fill(ctx, quads);
+    }) : [];
+    fill(ctx, quads, plane, sliced ? curve.solid.map(points => points.map(project)) : []);
     if (name === 'Point') dot(ctx, [size / 2, size / 2], 4, color);
-    if (sliced) for (const points of curve.solid) stroke(ctx, points.map(project), purple, 3);
     watermark(ctx, `${t(name)}${name === 'Saddle' ? '*' : ''}`, size * .3, size * .95, Math.max(14, Math.round(size * .045)), size * .55);
     canvas.title = name === 'Saddle' ? t(saddleNote) : '';
 
