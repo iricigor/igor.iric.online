@@ -40,14 +40,15 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .menu-row:hover { background: var(--hover); }
 a.menu-row { color: var(--ink); text-decoration: none; }
 .no-portraits .portraits { display: none; }
-.dimensions { --tab-time: #087f83; --tab-space: #a65b09; display: flex; flex: none; width: 360px; max-width: 100%; gap: 2px; margin-right: auto; padding: 2px; border: 1px solid var(--stroke); border-radius: 14px; }
+.dimensions { --tab-time: #087f83; --tab-space: #a65b09; display: grid; grid-template-columns: repeat(2, minmax(0, 9fr)) minmax(0, 4fr) repeat(2, minmax(0, 9fr)); flex: none; width: 414px; max-width: 100%; gap: 2px; margin-right: auto; padding: 2px; border: 1px solid var(--stroke); border-radius: 14px; }
+:root[data-space-time="true"] .dimensions { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 :root[data-theme="dark"] .dimensions { --tab-time: #68d4c7; --tab-space: #f0b765; }
-.dimensions [data-tab="1d"] { --tab-color: var(--muted); }
-.dimensions [data-tab="2d"] { --tab-color: var(--brand); }
-.dimensions [data-tab="2+1d"] { --tab-color: var(--tab-time); }
-.dimensions [data-tab="3d"] { --tab-color: var(--tab-space); }
-.dimensions [data-tab="4d"] { --tab-color: var(--section); }
-.dimensions button { display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 3px 6px; border: 0; border-radius: 11px; background: linear-gradient(to top, color-mix(in srgb, var(--tab-color) 25%, transparent), transparent 66.667%); color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.dimensions [data-tab="1d"] { --tab-color: var(--muted); grid-column: 1; }
+.dimensions [data-tab="2d"] { --tab-color: var(--brand); grid-column: 2; }
+.dimensions [data-tab="2+1d"] { --tab-color: var(--tab-time); grid-column: 3; }
+.dimensions [data-tab="3d"] { --tab-color: var(--tab-space); grid-column: 4; }
+.dimensions [data-tab="4d"] { --tab-color: var(--section); grid-column: 5; }
+.dimensions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 3px 6px; border: 0; border-radius: 11px; background: linear-gradient(to top, color-mix(in srgb, var(--tab-color) 25%, transparent), transparent 66.667%); color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .dimensions svg { flex: none; width: 14px; height: 14px; color: var(--tab-color); }
 .dimensions [aria-current="page"] { background: var(--brand); color: var(--on-brand); box-shadow: var(--shadow2); cursor: default; }
 .dimensions [aria-current="page"] svg { color: inherit; }
