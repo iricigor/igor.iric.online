@@ -30,6 +30,23 @@
         .maps-kicker { margin: 0 0 12px; font: 700 16px var(--display); text-transform: uppercase; letter-spacing: .08em; }
         .maps-main h1 { margin: 0 0 20px; font: 700 clamp(40px, 7vw, 72px)/1 var(--display); }
         .maps-intro { max-width: 680px; margin: 0 0 40px; }
+        .latest-comment { margin-bottom: 32px; padding: 16px 20px; border: 1px solid var(--forest); background: #f6f9f2; overflow-wrap: anywhere; }
+        .latest-comment-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
+        .latest-comment h2 { margin: 0; font: 500 24px/1.2 var(--display); }
+        .latest-comment p { margin: 12px 0 0; }
+        .latest-comment a, .latest-comment-meta { font-size: 16px; }
+        .maps-comments { margin-top: 40px; padding: 24px; border: 2px solid var(--forest); background: #f6f9f2; box-shadow: 4px 4px 0 #b6cba3; }
+        .maps-comments h2 { margin: 0 0 12px; font: 500 32px/1.2 var(--display); }
+        .maps-comments p { margin: 0 0 16px; }
+        .maps-comments a { text-underline-offset: 3px; }
+        .comments-status { font-size: 16px; }
+        #graphcomment { min-height: 341px; }
+        @media (min-width: 501px) {
+            #graphcomment { min-height: 304px; }
+        }
+        @media (min-width: 600px) {
+            #graphcomment { min-height: 286px; }
+        }
         .maps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 0; padding: 0; list-style: none; }
         .maps-grid li { min-width: 0; }
         .map-card { display: flex; flex-direction: column; height: 100%; border: 2px solid var(--forest); background: var(--forest); color: var(--ink); text-decoration: none; box-shadow: 4px 4px 0 #b6cba3; }
@@ -65,7 +82,16 @@
         <p class="maps-kicker">A little world to explore</p>
         <h1>Isometric maps</h1>
         <p class="maps-intro">Explore my published maps of cities and places in Serbia, Bosnia and Herzegovina, and Czechia. Choose a place to open its interactive isometric map.</p>
-        <ul class="maps-grid" aria-label="Published maps">
+        <section class="latest-comment" aria-labelledby="latest-comment-title">
+            <div class="latest-comment-header">
+                <h2 id="latest-comment-title">Latest comment</h2>
+                <a href="#map-discussion">Join the discussion &darr;</a>
+            </div>
+            <p id="latest-comment-text" role="status">Comments need JavaScript and a connection to GraphComment.</p>
+            <p id="latest-comment-meta" class="latest-comment-meta" hidden><span id="latest-comment-author"></span> &middot; <time id="latest-comment-date"></time></p>
+        </section>
+        <script src="comments.js" defer></script>
+        <ul id="published-maps" class="maps-grid" aria-label="Published maps">
             <li>
                 <a class="map-card" href="https://beograd.maps.iric.online/">
                     <img src="previews/beograd.webp" alt="" width="960" height="600" decoding="async">
@@ -157,6 +183,12 @@
                 </a>
             </li>
         </ul>
+        <section id="map-discussion" class="maps-comments" aria-labelledby="comments-title">
+            <h2 id="comments-title">Map discussion</h2>
+            <p>Share feedback or suggest a place to map.</p>
+            <p id="comments-status" class="comments-status" role="status">Comments need JavaScript and a connection to GraphComment.</p>
+            <div id="graphcomment"></div>
+        </section>
     </main>
     <footer class="maps-footer">
         <div class="container">

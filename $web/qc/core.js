@@ -28,8 +28,22 @@
     const text = size === Infinity ? '\u221e' : size.toFixed(size >= 100 ? 0 : 2);
     return (delta > 0 ? '+' : delta < 0 && Number(text) !== 0 ? '\u2212' : '') + text;
   }
-  function bindZeroDetent(input, apply) {
-    let dragging = false, previous = Number(input.value), pending = 0, timer = null;
+  const animationStops = (range, stops) => stops.filter(stop => stop > -range && stop < range);
+  function animationElapsed(value, range, stops = [0]) {
+    return (value + range) * 4000 / range + animationStops(range, stops).filter(stop => stop < value).length * 1200;
+  }
+  function animationValue(elapsed, range, stops = [0]) {
+    let paused = 0;
+    for (const stop of animationStops(range, stops)) {
+      const arrival = (stop + range) * 4000 / range + paused;
+      if (elapsed < arrival) break;
+      if (elapsed <= arrival + 1200) return stop;
+      paused += 1200;
+    }
+    return Math.min(range, -range + range * (elapsed - paused) / 4000);
+  }
+  function bindZeroDetent(input, apply, stops = () => [0]) {
+    let dragging = false, previous = Number(input.value), pending = 0, held = 0, timer = null;
     const track = input.parentElement;
     function cancel() {
       if (timer !== null) clearTimeout(timer);
@@ -46,16 +60,21 @@
       const value = Number(input.value);
       if (dragging && timer !== null) {
         pending = value;
-        input.value = '0';
-      } else if (dragging && ((previous < 0 && value >= 0) || (previous > 0 && value <= 0))) {
-        pending = value;
-        input.value = '0';
-        track.classList.add('zero-held');
-        timer = setTimeout(() => {
-          timer = null;
-          track.classList.remove('zero-held');
-          if (dragging && !input.disabled) { input.value = String(pending); apply(); }
-        }, 600);
+        input.value = String(held);
+      } else if (dragging) {
+        const crossed = stops().filter(stop => (previous < stop && value >= stop) || (previous > stop && value <= stop))
+          .sort((a, b) => Math.abs(a - previous) - Math.abs(b - previous));
+        if (crossed.length) {
+          held = crossed[0];
+          pending = value;
+          input.value = String(held);
+          track.classList.add('zero-held');
+          timer = setTimeout(() => {
+            timer = null;
+            track.classList.remove('zero-held');
+            if (dragging && !input.disabled) { input.value = String(pending); apply(); }
+          }, 600);
+        }
       }
       previous = value;
       apply();
@@ -94,7 +113,7 @@
     for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { dragging = false; });
   }
 
-  window.qcCore = { sample, element, arrowHead, realRoots, formatDelta, bindZeroDetent, bindUTrack };
+  window.qcCore = { sample, element, arrowHead, realRoots, formatDelta, animationElapsed, animationValue, bindZeroDetent, bindUTrack };
   // Each view script registers itself here; app.js switches between them.
   window.qcViews = {};
 })();

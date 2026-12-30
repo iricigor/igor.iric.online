@@ -1,12 +1,13 @@
 (() => {
   const { t } = window.qcI18n;
+  const { bindZeroDetent, animationElapsed, animationValue } = window.qcCore;
   const { shapeCard, rangeCard, context, css, stroke, arrow, dot, redrawOnChange } = window.qcCanvas;
   const shapes = {
     sphere: { q: [1, 1, 1], e: 0, f: 1, start: .5, color: '--circle', name: 'Hypersphere', formula: 'x² + y² + t² = 1', note: 'A circle grows, then shrinks.' },
     paraboloid: { q: [1, 1, 0], e: -1, f: 0, start: 1, color: '--parabola', name: 'Parabolic worldline', formula: 't = x² + y²', note: 'A point opens into an expanding circle.' },
-    hyperA: { q: [1, 1, -1], e: 0, f: 1, start: .5, color: '--hyperbola', name: 'Spacelike hyperboloid', formula: 'x² + y² − t² = 1', note: 'A circle contracts, then expands.' },
-    hyperB: { q: [-1, -1, 1], e: 0, f: 1, start: 1.5, color: '--circle', name: 'Timelike hyperboloid', formula: 't² − x² − y² = 1', note: 'Circles disappear, then return.' },
-    saddle: { q: [1, -1, 0], e: -1, f: 0, start: .5, color: '--parabola', name: 'Moving hyperbola', formula: 't = x² − y²', note: 'Two branches pass through crossing lines.' }
+    hyperB: { q: [-1, -1, 1], e: 0, f: 1, start: 1.5, color: '--hyperbola', name: 'Timelike hyperboloid', formula: 't² − x² − y² = 1', note: 'Circles disappear, then return.' },
+    hyperA: { q: [1, 1, -1], e: 0, f: 1, start: .5, color: '--section', name: 'Spacelike hyperboloid', formula: 'x² + y² − t² = 1', note: 'A circle contracts, then expands.' },
+    saddle: { q: [1, -1, 0], e: -1, f: 0, start: .5, color: '--section', name: 'Moving hyperbola', formula: 't = x² − y²', note: 'Two branches pass through crossing lines.' }
   };
   const cards = Object.entries(shapes).map(([key, shape]) => shapeCard('data-time-shape', key, shape.color, shape.name, shape.formula, shape.note)).join('');
 
@@ -47,6 +48,7 @@
   const frames = [...document.querySelectorAll('[data-time-frame]')];
   let key = 'sphere', range = Number(extent.value), active = false, frame = null, last = null, elapsed = null;
   const number = n => `${n < 0 ? '−' : '+'}${Math.abs(n).toFixed(2)}`;
+  const timeStops = [-1, 0, 1];
 
   function state(at = Number(time.value)) {
     const shape = shapes[key];
@@ -151,22 +153,24 @@
     const passed = last === null ? 0 : Math.min(50, now - last);
     last = now;
     elapsed += passed;
-    time.value = (-range + 2 * range * Math.min(1, elapsed / 8000)).toFixed(2);
+    time.value = animationValue(elapsed, range, timeStops).toFixed(2);
     draw();
-    if (elapsed >= 8000) stop();
+    if (elapsed >= animationElapsed(range, range, timeStops)) stop();
     else frame = requestAnimationFrame(tick);
   }
   function play() {
     if (elapsed !== null) { stop(); return; }
     if (Number(time.value) >= range) time.value = -range;
-    elapsed = (Number(time.value) + range) * 4000 / range;
+    detent.cancel();
+    elapsed = animationElapsed(Number(time.value), range, timeStops);
     label();
     frame = requestAnimationFrame(tick);
   }
 
-  time.addEventListener('input', () => { stop(); draw(); });
+  const detent = bindZeroDetent(time, () => { stop(); draw(); }, () => timeStops);
   playButton.addEventListener('click', play);
   extent.addEventListener('input', () => {
+    detent.cancel();
     range = Number(extent.value);
     time.min = -range;
     time.max = range;
@@ -175,17 +179,20 @@
     draw();
   });
   cardsOnPage.forEach(card => card.addEventListener('click', () => {
+    detent.cancel();
     key = card.dataset.timeShape;
     time.value = shapes[key].start;
     stop();
     draw();
   }));
   frames.forEach(button => button.addEventListener('click', () => {
+    detent.cancel();
     time.value = button.dataset.time;
     stop();
     draw();
   }));
   $('d21-reset').addEventListener('click', () => {
+    detent.cancel();
     key = 'sphere'; range = 2.5; extent.value = 2.5; time.min = -2.5; time.max = 2.5; time.value = .5;
     $('d21-extent-value').textContent = '±2.5';
     stop();
@@ -200,6 +207,6 @@
     footer: ['Each frame is a 2D slice of a 2+1D equation.', 'Time moves; the coordinate plane stays fixed.'],
     localize: () => { label(); draw(); },
     enter: () => { active = true; draw(); },
-    leave: () => { active = false; stop(); }
+    leave: () => { active = false; stop(); detent.cancel(); }
   };
 })();

@@ -1,6 +1,6 @@
 (() => {
   const { t } = window.qcI18n;
-  const { realRoots, bindZeroDetent } = window.qcCore;
+  const { realRoots, bindZeroDetent, animationElapsed, animationValue } = window.qcCore;
   const {
     shapeCard, rangeCard, context, css, stroke, dot, watermark, redrawOnChange,
     bindRotation, projector, spaceAxes, sliceAxes, ease, mesh, paint, slicingPlane, fill
@@ -22,7 +22,7 @@
     <output id="${id}-value" for="${id}"></output>
     <button type="button" class="reset" id="${id}-play">Play</button>`;
 
-  const onlyHere = ['hyperC', 'saddle'];
+  const onlyHere = ['hyperC'];
   const cardList = only => `<div class="panel-body">${Object.entries(shapes).filter(([key]) => onlyHere.includes(key) === only)
     .map(([key, shape]) => shapeCard('data-shape', key, shape.color, shape.name, shape.formula, shape.note)).join('')}
       </div>`;
@@ -249,6 +249,7 @@
   }
 
   const sliders = { k, m };
+  const stops = id => id === 'k' && document.documentElement.dataset.spaceTime === 'true' ? [-1, 0, 1] : [0];
   const labels = () => {
     for (const id in play) {
       const button = $(`d4-${id}-play`);
@@ -263,9 +264,8 @@
     for (const id in play) {
       if (play[id] === null) continue;
       play[id] += passed;
-      const t = play[id] <= 4000 ? play[id] : play[id] <= 5200 ? 4000 : play[id] - 1200;
-      sliders[id].value = Math.min(range, -range + range * t / 4000).toFixed(2);
-      if (play[id] >= 9200) { play[id] = null; labels(); }
+      sliders[id].value = animationValue(play[id], range, stops(id)).toFixed(2);
+      if (play[id] >= animationElapsed(range, range, stops(id))) { play[id] = null; labels(); }
     }
     if (spin.checked && pose.dragging === null) pose.yaw += passed * .00035;
     draw();
@@ -278,10 +278,11 @@
   function stopPlay(id) { play[id] = null; labels(); }
   const detents = {};
   for (const id in sliders) {
-    detents[id] = bindZeroDetent(sliders[id], () => { stopPlay(id); draw(); });
+    detents[id] = bindZeroDetent(sliders[id], () => { stopPlay(id); draw(); }, () => stops(id));
     $(`d4-${id}-play`).addEventListener('click', () => {
-      const value = Number(sliders[id].value), t = (value + range) * 4000 / range;
-      play[id] = play[id] !== null ? null : value >= range ? 0 : value <= 0 ? t : t + 1200;
+      detents[id].cancel();
+      const value = Number(sliders[id].value);
+      play[id] = play[id] !== null ? null : value >= range ? 0 : animationElapsed(value, range, stops(id));
       labels(); run();
     });
   }
@@ -294,6 +295,7 @@
     draw();
   }
   function syncSpaceTime() {
+    detents.k.cancel();
     const on = document.documentElement.dataset.spaceTime === 'true';
     if (on) {
       stopPlay('k');
@@ -326,12 +328,14 @@
   [...fixedInputs, ...secondInputs, light].forEach(input => input.addEventListener('change', draw));
   spin.addEventListener('change', run);
   cards.forEach(item => item.addEventListener('click', () => {
+    detents.k.cancel();
     key = item.dataset.shape;
     stopPlay('k');
     k.value = shapes[key].start;
     draw();
   }));
   frames.forEach((button, i) => button.addEventListener('click', () => {
+    detents.k.cancel();
     stopPlay('k');
     k.value = frameValue(i).toFixed(2);
     draw();

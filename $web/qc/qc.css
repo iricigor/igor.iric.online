@@ -238,7 +238,7 @@ footer a { color: var(--ink); text-underline-offset: 3px; }
   .plot-panel { align-self: stretch; display: flex; flex-direction: column; min-height: 0; }
   .plot-panel > svg, .plot-panel > .stage { flex: 1 1 0; min-height: 0; }
   .plot-panel > .stage { display: flex; flex-direction: column; }
-  #d3-canvas, #d4-canvas { flex: 1 1 0; min-height: 0; aspect-ratio: auto; object-fit: contain; }
+  #d21-canvas, #d3-canvas, #d4-canvas { flex: 1 1 0; min-height: 0; aspect-ratio: auto; object-fit: contain; }
   .plot-heading, .film { flex: none; }
   .portraits { grid-area: plot; align-self: stretch; margin: 0; grid-template-columns: repeat(2, calc(var(--gutter) * 1.22)); grid-template-rows: repeat(2, minmax(0, 1fr)); justify-content: space-between; contain: size; }
   .portrait { display: grid; align-content: center; justify-content: start; min-width: 0; min-height: 0; container-type: size; }
