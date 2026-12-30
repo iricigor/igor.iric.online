@@ -232,7 +232,7 @@ summary { cursor: pointer; }
 .note strong { color: var(--ink); font-weight: 600; }
 footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; padding: 8px 4px 0; border-top: 1px solid var(--stroke-strong); color: var(--muted); font-size: 11px; line-height: 16px; }
 footer a { color: var(--ink); text-underline-offset: 3px; }
-.comments-preview { grid-area: comments; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; width: 100%; padding: 10px 12px; border: 1px solid var(--stroke); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; font-size: 12px; }
+.comments-preview { grid-area: comments; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; width: 100%; padding: 14px 12px; border: 1px solid var(--stroke); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: left; font-size: 12px; }
 .comments-preview:hover { background: var(--hover); border-color: var(--brand); }
 #latest-comment-text { grid-column: 1 / -1; grid-row: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 .comments-preview:has(#latest-comment-author:not([hidden])) #latest-comment-text { grid-column: 1; }
@@ -309,6 +309,7 @@ body:has(#comments-drawer[open]) { overflow: hidden; }
   .controls-panel[data-view="2d"] .cross-caption p { margin-top: 4px; font-size: 10px; line-height: 14px; }
 }
 @media (min-width: 960px) and (orientation: landscape) and (max-height: 740px) {
+  main { row-gap: 10px; }
   .controls-panel[data-view="2d"] { gap: 2px; padding: 6px; }
   .controls-panel[data-view="2d"] .view-heading { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .controls-panel[data-view="2d"] .u-track { height: 72px; }
