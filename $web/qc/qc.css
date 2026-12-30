@@ -64,8 +64,11 @@ a.menu-row { color: var(--ink); text-decoration: none; }
 .plot-controls.extent-row { display: flex; align-items: center; gap: 10px; }
 .extent-row label { white-space: nowrap; }
 .extent-row input { flex: 1; }
-.slider-controls { grid-template-columns: minmax(0, 1fr) 46px 62px; padding-bottom: 10px; }
-.slider-controls > label { grid-column: 1 / -1; }
+.slider-controls { grid-template-columns: minmax(0, 1fr) max-content; padding-bottom: 10px; }
+.slider-controls > label { grid-column: 1; grid-row: 1; }
+.slider-controls > button { grid-column: 2; grid-row: 1; justify-self: end; }
+.slider-controls > .range-track { grid-column: 1; grid-row: 2; }
+.slider-controls > output { grid-column: 2; grid-row: 2; justify-self: end; }
 .equation { font: 19px/1.35 var(--math-font); overflow-wrap: anywhere; }
 .hint { margin: 6px 0 0; font-size: 11px; color: var(--muted); }
 .stage { position: relative; padding: 0 8px 8px; }
@@ -131,10 +134,11 @@ output { font-size: 12px; font-variant-numeric: tabular-nums; min-width: 34px; }
 .reset { border: 1px solid var(--stroke); background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; border-radius: 12px; box-shadow: var(--shadow2); padding: 5px 12px; min-height: 32px; transition: background .1s var(--ease); }
 .reset:enabled:hover { background: var(--hover); }
 .reset:enabled:active { background: var(--pressed); }
-.animation-controls { padding-bottom: 10px; grid-template-columns: 34px minmax(0, 1fr) 43px 32px; }
+.animation-controls { padding-bottom: 10px; grid-template-columns: 34px minmax(0, 1fr) max-content; }
 .animation-controls .toggle { grid-column: 1; grid-row: 1; }
-.animation-controls > label:not(.toggle) { grid-column: 2 / -1; grid-row: 1; }
-.animation-controls > .range-track { grid-column: 1 / 3; grid-row: 2; }
+.animation-controls > label:not(.toggle) { grid-column: 2; grid-row: 1; min-width: 0; white-space: normal; }
+.animation-controls > label:first-child:not(.toggle) { grid-column: 1 / -2; }
+.animation-controls > .range-track { grid-column: 1 / -2; grid-row: 2; }
 .range-track { position: relative; min-width: 0; margin-bottom: 10px; height: 24px; }
 .range-track input { position: relative; z-index: 1; }
 .range-track::before { content: ''; position: absolute; left: 50%; top: 0; height: 24px; border-left: 1px solid var(--axis); }
@@ -159,9 +163,8 @@ output { font-size: 12px; font-variant-numeric: tabular-nums; min-width: 34px; }
 .u-track.zero-held .u-zero { color: var(--ink); }
 .u-track.zero-held .u-zero::after { content: var(--hold-suffix, ' / hold'); }
 .u-center { position: absolute; left: 50%; top: 36px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; cursor: default; }
-/* Play, Pause and Replay are round icon buttons; the text stays as the accessible name. */
-button[id$="play"] { width: 32px; height: 32px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 0; }
-button[id$="play"]::before { content: ''; width: 14px; height: 14px; background: var(--ink); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+button[id$="play"] { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 2px 6px; min-height: 24px; border-radius: 6px; font-size: 12px; line-height: 18px; white-space: nowrap; }
+button[id$="play"]::before { content: ''; flex: none; width: 12px; height: 12px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
 button[id$="play"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 2l10 6-10 6z'/%3E%3C/svg%3E"); }
 button[id$="play"][data-state="Pause"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 2h4v12H3zM9 2h4v12H9z'/%3E%3C/svg%3E"); }
 button[id$="play"][data-state="Replay"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2a6 6 0 1 1-6 6h2a4 4 0 1 0 4-4v3L3.5 3.5 8 0z'/%3E%3C/svg%3E"); }
@@ -180,9 +183,8 @@ button[id$="play"][data-state="Replay"] { --icon: url("data:image/svg+xml,%3Csvg
 .controls-panel .sub-card:not(.view-card) { order: 1; }
 .u-center output { font-size: 15px; font-weight: 650; }
 .u-track:has(input:disabled) { opacity: .45; cursor: default; }
-.animation-controls > output { grid-column: 3; grid-row: 2; }
-.animation-controls > button { grid-column: 4; grid-row: 2; }
-.animation-controls label { min-width: 76px; }
+.animation-controls > output { grid-column: 3; grid-row: 2; justify-self: end; }
+.animation-controls > button { grid-column: 3; grid-row: 1; justify-self: end; }
 .animation-controls output { min-width: 43px; }
 .animation-caption { padding: 0 12px 10px; }
 .cross-caption { padding: 0 12px 10px; font-size: 11px; color: var(--muted); }

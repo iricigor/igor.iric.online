@@ -20,9 +20,9 @@
   const radios = (name, values, checked, labels = values) => values.map((value, i) => `
     <label><input type="radio" name="${name}" value="${value}"${value === checked ? ' checked' : ''}><span>${labels[i]}</span></label>`).join('');
   const slider = (id, value, label) => `
+    <button type="button" class="reset" id="${id}-play">Play</button>
     <div class="range-track"><input id="${id}" type="range" min="-2.5" max="2.5" step="0.01" value="${value}" aria-label="${label}"></div>
-    <output id="${id}-value" for="${id}"></output>
-    <button type="button" class="reset" id="${id}-play">Play</button>`;
+    <output id="${id}-value" for="${id}"></output>`;
 
   const onlyHere = ['hyperC'], degenerate = ['coneA', 'coneC'];
   const cardList = only => `<div class="panel-body">${Object.entries(shapes).filter(([key]) => onlyHere.includes(key) === only)
@@ -51,7 +51,7 @@
       <div class="panel-body">
         <div class="sub-card key-card">
           <div class="plot-controls animation-controls">
-            <label for="d4-k" id="d4-k-label" style="grid-column: 1 / -1">Fixed variable</label>
+            <label for="d4-k" id="d4-k-label">Fixed variable</label>
             ${slider('d4-k', 1, 'Value of the fixed variable')}
           </div>
           <div class="cross-caption">

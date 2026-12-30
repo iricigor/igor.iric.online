@@ -24,10 +24,10 @@
       <div class="panel-body">
         <div class="sub-card key-card">
           <div class="plot-controls animation-controls">
-            <label for="d21-time" style="grid-column: 1 / -1">Moment in time</label>
+            <label for="d21-time">Moment in time</label>
+            <button type="button" class="reset" id="d21-time-play">Play</button>
             <div class="range-track"><input id="d21-time" type="range" min="-2.5" max="2.5" step="0.01" value="0.5"></div>
             <output id="d21-time-value" for="d21-time">+0.50</output>
-            <button type="button" class="reset" id="d21-time-play">Play</button>
           </div>
           <div class="cross-caption">
             <p class="current" id="d21-type"></p>

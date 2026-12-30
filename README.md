@@ -8,6 +8,9 @@ Their footers link to the Cloudflare analytics dashboard (requires Cloudflare ac
 
 In `/qc/`, the 2+1D and 3+1D Moment in time sliders briefly pause at
 -1, 0, and +1 while dragging or playing. Other slice sliders retain their zero-only stop.
+Playback controls across all QC views use compact rectangular buttons with visible
+Play/Pause/Replay labels and matching icons, aligned beside each slider's heading.
+Slider values stay on the slider row (or centered inside the U-shaped track).
 Selected shape cards in 1D, 2D, and 2+1D use bold, solid borders in the graph's
 shape color, with neutral name badges and filled colored dots. Selected 3D and
 4D cards also have tinted containers and filled name badges. Inactive cards
