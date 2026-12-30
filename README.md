@@ -31,7 +31,8 @@ controls or math markup; dynamic labels use `qcI18n.t` at rendering time.
 Keep internal shape identifiers and playback states in English.
 Run the focused localization checks with `node --test tests\qc-i18n.test.cjs`.
 
-The QC page shows a compact latest-comment preview above the footer. Clicking it
+The QC page shows a compact latest-comment preview at the bottom of the right
+column beneath the controls on every desktop view (after the panels on mobile). Clicking it
 opens GraphComment in a modal drawer sliding in from the right; the close button,
 Escape, or clicking the backdrop dismisses it. The full embed loads on first open.
 The hamburger menu's "Leave a comment" action opens the same drawer.
