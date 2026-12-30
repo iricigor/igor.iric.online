@@ -1,4 +1,5 @@
 (() => {
+  const { shapeCard, rangeCard, context, css, stroke, arrow, dot, redrawOnChange } = window.qcCanvas;
   const shapes = {
     sphere: { q: [1, 1, 1], e: 0, f: 1, start: .5, color: '--circle', name: 'Hypersphere', formula: 'x² + y² + t² = 1', note: 'A circle grows, then shrinks.' },
     paraboloid: { q: [1, 1, 0], e: -1, f: 0, start: 1, color: '--parabola', name: 'Parabolic worldline', formula: 't = x² + y²', note: 'A point opens into an expanding circle.' },
@@ -6,12 +7,7 @@
     hyperB: { q: [-1, -1, 1], e: 0, f: 1, start: 1.5, color: '--circle', name: 'Timelike hyperboloid', formula: 't² − x² − y² = 1', note: 'Circles disappear, then return.' },
     saddle: { q: [1, -1, 0], e: -1, f: 0, start: .5, color: '--parabola', name: 'Moving hyperbola', formula: 't = x² − y²', note: 'Two branches pass through crossing lines.' }
   };
-  const cards = Object.entries(shapes).map(([key, shape]) => `
-    <button type="button" class="curve" data-time-shape="${key}" aria-pressed="false" style="--color: var(${shape.color})">
-      <span class="curve-top"><span class="dot"></span>${shape.name}</span>
-      <span class="formula">${shape.formula}</span>
-      <span class="description">${shape.note}</span>
-    </button>`).join('');
+  const cards = Object.entries(shapes).map(([key, shape]) => shapeCard('data-time-shape', key, shape.color, shape.name, shape.formula, shape.note)).join('');
 
   document.querySelector('main').insertAdjacentHTML('beforeend', `
     <section class="plot-panel" data-view="2+1d" hidden aria-labelledby="d21-plot-title">
@@ -35,13 +31,7 @@
             <p id="d21-state">Drag or play to move through time. The x-y plane is fixed.</p>
           </div>
         </div>
-        <h2 class="sidebar-heading view-heading">View</h2>
-        <div class="sub-card view-card"><div class="plot-controls extent-row">
-          <label for="d21-extent">View range</label>
-          <input id="d21-extent" type="range" min="2" max="6" step="0.5" value="2.5">
-          <output id="d21-extent-value" for="d21-extent">&plusmn;2.5</output>
-          <button type="button" class="reset" id="d21-reset">Reset</button>
-        </div></div>
+        ${rangeCard('d21')}
       </div>
     </section>
     <aside class="reference-panel" data-view="2+1d" hidden aria-labelledby="d21-reference-heading">
@@ -50,7 +40,6 @@
       <div class="note"><strong>Time is the third variable.</strong> Every frame is a full 2D cross-section at one fixed value of t.</div>
     </aside>`);
 
-  const { context, css, stroke, arrow } = window.qcTools;
   const $ = id => document.getElementById(id);
   const canvas = $('d21-canvas'), time = $('d21-time'), playButton = $('d21-time-play'), extent = $('d21-extent');
   const cardsOnPage = [...document.querySelectorAll('[data-time-shape]')];
@@ -114,12 +103,7 @@
       const visible = line.filter(([x, y]) => Math.abs(x) <= range && Math.abs(y) <= range);
       if (visible.length > 1) stroke(ctx, visible.map(map), color, preview ? 2 : 3);
     }
-    if (curve.point) {
-      ctx.beginPath();
-      ctx.arc(...map(curve.point), preview ? 2.5 : 4, 0, 2 * Math.PI);
-      ctx.fillStyle = color;
-      ctx.fill();
-    }
+    if (curve.point) dot(ctx, map(curve.point), preview ? 2.5 : 4, color);
     if (!preview) {
       ctx.fillStyle = css('--muted');
       ctx.font = 'italic 15px serif';
@@ -202,8 +186,7 @@
     stop();
     draw();
   });
-  new ResizeObserver(draw).observe(canvas);
-  new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  redrawOnChange(canvas, draw);
 
   window.qcViews['2+1d'] = {
     eyebrow: 'Two dimensions of space. One of time.',

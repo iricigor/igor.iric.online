@@ -1,10 +1,10 @@
 (() => {
-  const card = (key, color, name, formula, description) => `
-    <button type="button" class="curve" data-surface="${key}" aria-pressed="false" style="--color: var(${color})">
-      <span class="curve-top"><span class="dot"></span>${name}</span>
-      <span class="formula">${formula}</span>
-      <span class="description">${description}</span>
-    </button>`;
+  const { realRoots, formatDelta, bindZeroDetent, bindUTrack } = window.qcCore;
+  const {
+    shapeCard, rangeCard, context, css, stroke, dot, watermark, redrawOnChange,
+    bindRotation, projector, spaceAxes, sliceAxes, ease, mesh, paint, slicingPlane, fill
+  } = window.qcCanvas;
+  const card = (...details) => shapeCard('data-surface', ...details);
   document.querySelector('main').insertAdjacentHTML('beforeend', `
     <section class="plot-panel" data-view="3d" hidden aria-labelledby="d3-plot-title">
       <div class="plot-heading"><h2 id="d3-plot-title">The coordinate space</h2><span class="scale-note">Drag or use arrow keys to rotate</span></div>
@@ -59,13 +59,7 @@
             </fieldset>
           </div>
         </div>
-        <h2 class="sidebar-heading view-heading">View</h2>
-        <div class="sub-card view-card"><div class="plot-controls extent-row">
-          <label for="d3-extent">View range</label>
-          <input id="d3-extent" type="range" min="2" max="6" step="0.5" value="2.5">
-          <output id="d3-extent-value" for="d3-extent">&plusmn;2.5</output>
-          <button type="button" class="reset" id="d3-reset">Reset</button>
-        </div></div>
+        ${rangeCard('d3')}
       </div>
     </section>
     <aside class="reference-panel" data-view="3d" hidden aria-labelledby="d3-reference-heading">
@@ -90,14 +84,15 @@
   const cards = [...document.querySelectorAll('[data-surface]')];
   const extent = $('d3-extent'), turns = 40, rings = 30;
   let range = Number(extent.value);
-  // Internal points are [right, up, toward viewer], which is the maths [x, z, −y].
+  // Points are [right, up, toward viewer], which is the maths [x, z, −y].
   // Surfaces of revolution around the vertical axis: x² + y² = a·z² + b·z + c.
   const extras = {
     one: { q: [1, 0, 1], name: 'Hyperboloid of one sheet', equation: 'x\u00b2 + y\u00b2 \u2212 z\u00b2 = 1' },
     saddle: { q: null, name: 'Hyperbolic paraboloid', equation: 'z = x\u00b2 \u2212 y\u00b2' }
   };
   const family = { sphere: 1, paraboloid: 0, two: -1 };
-  let extra = null, yaw = .7, pitch = .42, active = false, frame = null, last = null, dragging = null;
+  const pose = bindRotation(canvas, draw);
+  let extra = null, active = false, frame = null, last = null;
   const play = { s: null, k: null };
 
   function surface() {
@@ -129,32 +124,25 @@
     }
     return found;
   }
-  const ease = (low, high, t) => low + (high - low) * (1 - Math.cos(Math.PI * t)) / 2;
   function patches(shape) {
     const list = [];
-    const grid = (rows, columns, point) => {
-      const nodes = Array.from({ length: rows + 1 }, (_, i) => Array.from({ length: columns + 1 }, (_, j) => point(i / rows, j / columns)));
-      for (let i = 0; i < rows; i++) for (let j = 0; j < columns; j++) {
-        list.push([nodes[i][j], nodes[i + 1][j], nodes[i + 1][j + 1], nodes[i][j + 1]]);
-      }
-    };
     const round = (radius, y, v) => [radius * Math.cos(2 * Math.PI * v), y, radius * Math.sin(2 * Math.PI * v)];
     if (shape.planes) {
-      for (const y of [-1, 1]) grid(8, turns, (u, v) => round(range * u, y, v));
+      for (const y of [-1, 1]) list.push(...mesh(8, turns, (u, v) => round(range * u, y, v)));
     } else if (shape.q) {
       const [a, b, c] = shape.q;
       for (const [low, high] of intervals(shape.q, 0, range * range)) {
-        grid(rings, turns, (u, v) => {
+        list.push(...mesh(rings, turns, (u, v) => {
           const y = ease(low, high, u);
           return round(Math.sqrt(Math.max(0, a * y * y + b * y + c)), y, v);
-        });
+        }));
       }
     } else {
       const half = .72 * range;
-      grid(48, 48, (u, v) => {
+      list.push(...mesh(48, 48, (u, v) => {
         const x = half * (2 * u - 1), z = half * (2 * v - 1);
         return [x, x * x - z * z, z];
-      });
+      }));
     }
     return list.filter(quad => quad.every(point => Math.abs(point[1]) <= range + .01));
   }
@@ -206,126 +194,26 @@
     if (zero(rest)) return { name: 'Point', point: [0, -b / (2 * a)] };
     return { name: rest < 0 ? '' : zero(a + 1) ? 'Circle' : 'Ellipse' };
   }
-  function context(target) {
-    const size = Math.min(target.clientWidth, target.clientHeight || target.clientWidth), ratio = window.devicePixelRatio || 1;
-    if (target.width !== Math.round(size * ratio)) target.width = target.height = Math.round(size * ratio);
-    const ctx = target.getContext('2d');
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.clearRect(0, 0, size, size);
-    return [ctx, size];
-  }
-  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  function stroke(ctx, points, color, width) {
-    ctx.beginPath();
-    points.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y));
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.stroke();
-  }
-  function arrow(ctx, [fromX, fromY], [x, y], color, size) {
-    const angle = Math.atan2(y - fromY, x - fromX);
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    for (const side of [-.42, .42]) ctx.lineTo(x - size * Math.cos(angle + side), y - size * Math.sin(angle + side));
-    ctx.closePath();
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-  // Lambert shading plus a highlight, lit from the viewer's upper left.
-  const unitVector = v => { const length = Math.hypot(...v) || 1; return v.map(n => n / length); };
-  const sun = unitVector([-.55, .6, .6]);
-  const halfway = unitVector([sun[0], sun[1], sun[2] + 1]);
-  function shade(hex, points, unit) {
-    const full = hex.length === 4 ? [...hex.slice(1)].map(c => c + c).join('') : hex.slice(1);
-    const [p0, p1, p2, p3] = points.map(([x, y, z]) => [x / unit, -y / unit, z]);
-    const a = p2.map((n, i) => n - p0[i]), b = p3.map((n, i) => n - p1[i]);
-    let normal = unitVector([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]);
-    if (normal[2] < 0) normal = normal.map(n => -n);
-    const dot = v => Math.max(0, normal[0] * v[0] + normal[1] * v[1] + normal[2] * v[2]);
-    const diffuse = Math.min(1, .25 + .9 * dot(sun)), shine = .75 * dot(halfway) ** 24;
-    const rgb = [0, 2, 4].map(i => {
-      const base = parseInt(full.slice(i, i + 2), 16) * diffuse;
-      return Math.round(base + (255 - base) * shine);
-    });
-    return `rgb(${rgb.join()})`;
-  }
   function draw() {
     if (!active || !canvas.clientWidth) return;
     const shape = surface(), axis = axes.find(input => input.checked).value, value = Number(k.value);
     const [ctx, size] = context(canvas);
-    const unit = size / (2 * range * 1.3);
-    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const project = ([x, y, z]) => {
-      const across = x * cy - z * sy, deep = x * sy + z * cy;
-      return [size / 2 + across * unit, size / 2 - (y * cp - deep * sp) * unit, y * sp + deep * cp];
-    };
-    const muted = css('--muted');
-    for (const [name, end] of [['x', [range, 0, 0]], ['y', [0, 0, -range]], ['z', [0, range, 0]]]) {
-      stroke(ctx, [project(end.map(n => -n)), project(end)], css('--axis'), 1);
-      arrow(ctx, project([0, 0, 0]), project(end), css('--axis'), 11);
-      const [x, y] = project(end.map(n => n * 1.1));
-      ctx.fillStyle = muted;
-      ctx.font = 'italic 15px serif';
-      ctx.fillText(name, x - 3, y + 4);
-    }
-    const color = css(shape.color), purple = css('--section');
-    const quads = patches(shape).map(quad => {
-      const points = quad.map(project);
-      return light.checked
-        ? { points, alpha: .72, color: shade(color, points, unit), edge: .25 }
-        : { points, alpha: .34, color, edge: .5 };
-    });
-    const half = .8 * range, sliced = kEnabled.checked;
-    for (let i = 0; sliced && i < 8; i++) for (let j = 0; j < 8; j++) {
-      const corners = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([m, n]) => {
-        const u = -half + m * half / 4, v = -half + n * half / 4;
-        return project(axis === 'x' ? [value, u, v] : [u, value, v]);
-      });
-      quads.push({ points: corners, alpha: .08, color: purple, edge: .08 });
-    }
-    for (const quad of quads) quad.depth = quad.points.reduce((sum, point) => sum + point[2], 0) / 4;
-    quads.sort((a, b) => a.depth - b.depth);
-    for (const quad of quads) {
-      ctx.beginPath();
-      quad.points.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y));
-      ctx.closePath();
-      ctx.fillStyle = ctx.strokeStyle = quad.color;
-      ctx.globalAlpha = quad.alpha;
-      ctx.fill();
-      ctx.globalAlpha = quad.edge;
-      ctx.lineWidth = .6;
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
+    const unit = size / (2 * range * 1.3), project = projector(pose, size, unit);
+    spaceAxes(ctx, project, range, ['x', 'y', 'z']);
+    const purple = css('--section'), sliced = kEnabled.checked;
+    const quads = paint(patches(shape), project, unit, css(shape.color), light.checked);
+    if (sliced) quads.push(...slicingPlane(range, project, (u, v) => axis === 'x' ? [value, u, v] : [u, value, v]));
+    fill(ctx, quads);
     const lines = sliced ? section(shape, axis, value) : [];
     slice.closest('.inset').hidden = !sliced;
     for (const points of lines) stroke(ctx, points.map(project), purple, 3);
 
-    const [flat, small] = context(slice);
-    const step = small / (2 * range);
-    const at = (across, up) => [small / 2 + across * step, small / 2 - up * step];
-    stroke(flat, [at(-range, 0), at(range, 0)], css('--axis'), 1);
-    stroke(flat, [at(0, -range), at(0, range)], css('--axis'), 1);
-    arrow(flat, at(0, 0), at(range, 0), css('--axis'), 7);
-    arrow(flat, at(0, 0), at(0, range), css('--axis'), 7);
+    const [flat, small] = context(slice), at = sliceAxes(flat, small, range);
     const { name, point } = sectionName(shape, axis, value);
     const shown = point ? Math.abs(point[1]) <= range : lines.some(points => points.length > 1);
-    if (shown && name) {
-      flat.save();
-      flat.globalAlpha = .38;
-      flat.fillStyle = css('--ink');
-      flat.textAlign = 'center';
-      flat.font = `italic ${Math.max(11, Math.round(small * .1))}px ${getComputedStyle(document.body).fontFamily}`;
-      flat.fillText(name, small / 2, small * .94, small * .96);
-      flat.restore();
-    }
-    for (const points of lines) stroke(flat, points.map(([x, y, z]) => axis === 'x' ? at(-z, y) : at(x, -z)), purple, 2);
-    if (shown && point) {
-      flat.beginPath();
-      flat.arc(...at(...point), 3, 0, 2 * Math.PI);
-      flat.fillStyle = purple;
-      flat.fill();
-    }
+    if (shown && name) watermark(flat, name, small / 2, small * .94, Math.max(11, Math.round(small * .1)), small * .96);
+    for (const points of lines) stroke(flat, points.map(([x, y, z]) => at(axis === 'x' ? [-z, y] : [x, -z])), purple, 2);
+    if (shown && point) dot(flat, at(point), 3, purple);
     const signed = (value > 0 ? '+' : '') + value.toFixed(2);
     $('d3-slice-label').textContent = `${axis === 'y' ? 'z' : axis} = ${signed}${shown || (shape.planes && name) ? '' : ' \u00b7 empty'}`;
     $('d3-k-value').textContent = sliced ? signed : 'Off';
@@ -364,7 +252,7 @@
       k.value = Math.min(range, -range + range * t / 4000).toFixed(2);
       if (play.k >= 9200) { play.k = null; labels(); }
     }
-    if (spin.checked && dragging === null) yaw += passed * .00035;
+    if (spin.checked && pose.dragging === null) pose.yaw += passed * .00035;
     draw();
     run();
   }
@@ -427,36 +315,15 @@
   }));
   $('d3-reset').addEventListener('click', () => {
     stopPlay('s'); stopPlay('k');
-    extra = null; s.value = 1; k.value = .5; yaw = .7; pitch = .42;     spin.checked = false; light.checked = true;
+    extra = null; s.value = 1; k.value = .5; pose.reset(); spin.checked = false; light.checked = true;
     axes[1].checked = true;
     sEnabled.checked = kEnabled.checked = true;
     extent.value = 2.5;
     applyExtent();
     syncEnabled();
   });
-  const rotate = (dx, dy) => {
-    yaw += dx;
-    pitch = Math.max(-1.5, Math.min(1.5, pitch + dy));
-    draw();
-  };
-  canvas.addEventListener('pointerdown', event => {
-    dragging = [event.clientX, event.clientY];
-    canvas.setPointerCapture(event.pointerId);
-  });
-  canvas.addEventListener('pointermove', event => {
-    if (!dragging) return;
-    rotate((event.clientX - dragging[0]) * .01, (event.clientY - dragging[1]) * .01);
-    dragging = [event.clientX, event.clientY];
-  });
-  for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { dragging = null; });
-  canvas.addEventListener('keydown', event => {
-    const move = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }[event.key];
-    if (move) { event.preventDefault(); rotate(...move); }
-  });
-  new ResizeObserver(draw).observe(canvas);
-  new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  redrawOnChange(canvas, draw);
 
-  window.qcTools = { context, css, stroke, arrow, shade, ease };
   window.qcViews['3d'] = {
     eyebrow: 'Three variables. One space.',
     title: 'Curves become surfaces.',
