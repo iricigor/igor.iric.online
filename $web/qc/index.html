@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QC / Quadratic curves</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231f1f1f'/%3E%3Cg fill='none' stroke-width='6' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='14' stroke='%2362abf5'/%3E%3Cpath d='M11 7Q32 29 53 7M11 57Q32 35 53 57' stroke='%23f7894a'/%3E%3C/g%3E%3C/svg%3E">
+  <style>
+    /* Fluent 2 tokens */
+    :root { color-scheme: light; --ink: #242424; --muted: #616161; --paper: #f5f5f5; --line: #e0e0e0; --stroke: #d1d1d1; --stroke-strong: #616161; --circle: #0f6cbd; --parabola: #107c10; --hyperbola: #bc4b09; --surface: #fff; --subtle: #fafafa; --hover: #f5f5f5; --pressed: #e0e0e0; --brand: #0f6cbd; --brand-hover: #115ea3; --brand-pressed: #0c3b5e; --on-brand: #fff; --axis: #8a8a8a; --grid: #e6e6e6; --minor-grid: #f3f3f3; --section: #5c2e91; --thumb: #fff; --projection: #fafafa;
+      --shadow2: 0 1px 3px rgb(0 0 0 / .14), 0 4px 10px rgb(0 0 0 / .12); --shadow4: 0 2px 6px rgb(0 0 0 / .14), 0 10px 28px rgb(0 0 0 / .16); --shadow8: 0 4px 10px rgb(0 0 0 / .16), 0 18px 42px rgb(0 0 0 / .2); --ease: cubic-bezier(.33, 0, .67, 1);
+      --glass: color-mix(in srgb, var(--surface) 80%, transparent); --glass-subtle: color-mix(in srgb, var(--subtle) 70%, transparent);             --portrait-opacity: .07;
+      --text-font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --head-font: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; --math-font: Cambria, "Times New Roman", serif; }
+    :root[data-theme="dark"] { color-scheme: dark; --ink: #fff; --muted: #adadad; --paper: #1f1f1f; --line: #404040; --stroke: #525252; --stroke-strong: #adadad; --circle: #62abf5; --parabola: #54b054; --hyperbola: #f7894a; --surface: #292929; --subtle: #333; --hover: #3d3d3d; --pressed: #1f1f1f; --brand: #479ef5; --brand-hover: #62abf5; --brand-pressed: #2886de; --on-brand: #0a0a0a; --axis: #8a8a8a; --grid: #424242; --minor-grid: #333; --section: #c6a0e8; --thumb: #0a0a0a; --projection: #252525;
+      --shadow2: 0 1px 3px rgb(0 0 0 / .34), 0 4px 10px rgb(0 0 0 / .3); --shadow4: 0 2px 6px rgb(0 0 0 / .36), 0 10px 28px rgb(0 0 0 / .42); --shadow8: 0 4px 10px rgb(0 0 0 / .4), 0 18px 42px rgb(0 0 0 / .5); --portrait-opacity: .06; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text-font); }
+    #plot text { font-family: var(--text-font); }
+    button, input, select { font: inherit; }
+    button, input[type="range"] { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .page { max-width: 1660px; margin: auto; padding: 12px 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 8px 14px; background: var(--glass); border-radius: 18px; box-shadow: var(--shadow4); gap: 8px 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-family: var(--head-font); font-size: clamp(16px, 4.8vw, 26px); line-height: 1.2; font-weight: 700; white-space: nowrap; }
+    .mark { background: var(--ink); color: var(--paper); padding: 4px 10px; border-radius: 10px; font-family: var(--text-font); font-size: 18px; line-height: 24px; font-weight: 700; }
+    .header-actions { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+    #app-menu { position: fixed; inset: auto; margin: 0; min-width: 230px; padding: 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow8); }
+    #app-menu:popover-open { display: grid; gap: 2px; }
+    .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 8px 10px; border-radius: 10px; font-size: 13px; cursor: pointer; }
+    .menu-row:hover { background: var(--hover); }
+    a.menu-row { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: var(--ink); text-decoration: none; }
+    .no-portraits .portraits { display: none; }
+    .dimensions { display: flex; gap: 2px; margin-right: auto; padding: 2px; border: 1px solid var(--stroke); border-radius: 14px; }
+    .dimensions button { min-width: 44px; padding: 3px 10px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .dimensions [aria-current="page"] { background: var(--brand); color: var(--on-brand); box-shadow: var(--shadow2); cursor: default; }
+    .dimensions button:disabled { opacity: .5; cursor: not-allowed; }
+    .dimensions button:enabled:not([aria-current]):hover { background: var(--hover); color: var(--ink); }
+    [hidden] { display: none !important; }
+    .plot-controls.extent-row { display: flex; align-items: center; gap: 10px; }
+    .extent-row label { white-space: nowrap; }
+    .extent-row input { flex: 1; }
+    .slider-controls { grid-template-columns: minmax(0, 1fr) 46px 62px; padding-bottom: 10px; }
+    .slider-controls > label { grid-column: 1 / -1; }
+    .equation { font: 19px/1.35 var(--math-font); overflow-wrap: anywhere; }
+    .hint { margin: 6px 0 0; font-size: 11px; color: var(--muted); }
+    .stage { position: relative; padding: 0 8px 8px; }
+    #d3-canvas, #d4-canvas { display: block; width: 100%; aspect-ratio: 1; touch-action: none; cursor: grab; }
+    .film { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 0 8px 8px; }
+    .film button { min-width: 0; padding: 2px 2px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass-subtle); color: var(--muted); font-size: 11px; cursor: pointer; }
+    .film button:hover { background: var(--hover); color: var(--ink); }
+    .film button[aria-pressed="true"] { border-color: var(--brand); color: var(--ink); box-shadow: 0 0 0 1px var(--brand); }
+    .film canvas { display: block; width: 100%; aspect-ratio: 1; }
+    .film span { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .inset { position: absolute; right: 12px; bottom: 12px; width: 27%; margin: 0; background: var(--glass); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow4); pointer-events: none; }
+    .inset canvas { display: block; width: 100%; aspect-ratio: 1; }
+    .inset figcaption { text-align: center; font-size: 11px; color: var(--muted); padding-bottom: 4px; }
+    .icon-button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); }
+    .icon-button:hover { background: var(--hover); }
+    .icon-button:active { background: var(--pressed); }
+    .icon-button svg { width: 18px; height: 18px; }
+    .icon-button [hidden] { display: none; }
+    .tag { color: var(--muted); font-size: 11px; }
+    .intro { padding: 16px 4px; }
+    .eyebrow { font-size: 11px; font-weight: 600; color: var(--muted); }
+    h1 { font-family: var(--head-font); font-size: clamp(24px, 4vw, 32px); font-weight: 600; line-height: 1.25; margin: 4px 0 8px; }
+    .intro p { color: var(--muted); font-size: 13px; line-height: 19px; max-width: 650px; margin: 0; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'portraits' 'plot' 'controls' 'references'; gap: 18px; align-items: start; }
+    main > * { min-width: 0; }
+    .portraits { grid-area: portraits; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0 -12px -20px; pointer-events: none; }
+    .portraits img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; opacity: var(--portrait-opacity); filter: grayscale(.4); }
+    .frame { position: relative; }
+    .frame a { position: absolute; left: 22%; top: 20%; width: 56%; height: 38%; border-radius: 50%; pointer-events: auto; }
+    .frame a:focus-visible { outline: 2px solid var(--brand); }
+    .plot-panel { position: relative; z-index: 1; }
+    .plot-panel { background: color-mix(in srgb, var(--surface) 60%, transparent); border-radius: 22px; box-shadow: var(--shadow4); transition: box-shadow .2s var(--ease); }
+    .plot-panel:hover { box-shadow: var(--shadow8); }
+    .plot-panel { grid-area: plot; overflow: hidden; width: 100%; justify-self: center; }
+    .plot-heading { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 0; gap: 12px; }
+    .plot-heading h2 { margin: 0; font-size: 14px; font-weight: 600; }
+    .scale-note { color: var(--muted); font-size: 11px; }
+    svg { display: block; width: 100%; height: auto; }
+    .controls-panel { position: relative; grid-area: controls; }
+    .reference-panel { grid-area: references; }
+    .panel-body { display: grid; gap: 8px; padding: 0 6px 8px; }
+    .reference-panel > .panel-body { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(218px, 1.2fr); }
+    #projections rect { fill-opacity: .5; }
+    .sub-card { min-width: 0; background: var(--glass); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow2); transition: background .15s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease); }
+    .sub-card:hover, .sub-card:focus-within { background: var(--hover); box-shadow: var(--shadow8); transform: translateY(-2px); }
+    .controls-panel .sub-card.key-card { border: 2px solid var(--stroke-strong); background: color-mix(in srgb, var(--ink) 9%, var(--surface)); box-shadow: var(--shadow8); }
+    .key-card #d4-k-label { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .plot-controls { padding: 8px 12px; display: grid; align-items: center; gap: 8px; }
+    .view-controls { grid-template-columns: minmax(0, 1fr) 43px 62px; }
+    .view-controls > label { grid-column: 1 / -1; }
+    .plot-controls label { font-size: 12px; white-space: nowrap; color: var(--muted); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; min-width: 0; width: 100%; height: 24px; margin: 0; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--stroke); }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; border: 0; background: var(--muted); box-shadow: inset 0 0 0 4px var(--surface), 0 0 0 1px var(--stroke); transition: box-shadow .1s var(--ease); }
+    input[type="range"]:enabled:hover::-webkit-slider-thumb { box-shadow: inset 0 0 0 3px var(--surface), 0 0 0 1px var(--stroke); }
+    input[type="range"]:enabled:active::-webkit-slider-thumb { background: var(--brand); box-shadow: inset 0 0 0 5px var(--surface), 0 0 0 1px var(--stroke); }
+    input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--stroke); }
+    input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; border: 4px solid var(--surface); background: var(--muted); box-shadow: 0 0 0 1px var(--stroke); }
+    input[type="range"]:enabled:active::-moz-range-thumb { background: var(--brand); }
+    output { font-size: 12px; font-variant-numeric: tabular-nums; min-width: 34px; }
+    .reset { border: 1px solid var(--stroke); background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; border-radius: 12px; box-shadow: var(--shadow2); padding: 5px 12px; min-height: 32px; transition: background .1s var(--ease); }
+    .reset:enabled:hover { background: var(--hover); }
+    .reset:enabled:active { background: var(--pressed); }
+    .animation-controls { padding-bottom: 10px; grid-template-columns: 34px minmax(0, 1fr) 43px 32px; }
+    .animation-controls .toggle { grid-column: 1; grid-row: 1; }
+    .animation-controls > label:not(.toggle) { grid-column: 2 / -1; grid-row: 1; }
+    .animation-controls > .range-track { grid-column: 1 / 3; grid-row: 2; }
+    .range-track { position: relative; min-width: 0; margin-bottom: 10px; height: 24px; }
+    .range-track input { position: relative; z-index: 1; }
+    .range-track::before { content: ''; position: absolute; left: 50%; top: 0; height: 24px; border-left: 1px solid var(--axis); }
+    .range-track::after { content: '0'; position: absolute; top: 25px; left: 50%; transform: translateX(-50%); font-size: 10px; line-height: 1; color: var(--muted); white-space: nowrap; }
+    .range-track.zero-held::after { content: '0 / hold'; color: var(--ink); }
+    .u-track { grid-column: 1 / -1; grid-row: 2; position: relative; height: 106px; cursor: pointer; touch-action: none; user-select: none; }
+    .u-track input[type="range"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .u-rail { position: absolute; left: 14px; right: 14px; top: 10px; height: 76px; }
+    .u-rail::before { content: ''; position: absolute; inset: -2px; border: 4px solid var(--line); border-bottom: 0; border-radius: 4px 4px 0 0; }
+    .u-rail::after { content: ''; position: absolute; left: 50%; top: -8px; height: 16px; border-left: 1px solid var(--axis); }
+    .u-label { position: absolute; font-size: 10px; line-height: 1; color: var(--muted); white-space: nowrap; }
+    .u-minus-one { left: 9px; top: 10px; }
+    .u-plus-one { right: 9px; top: 10px; }
+    .u-zero { left: 50%; top: 11px; transform: translateX(-50%); }
+    .u-minus-inf, .u-plus-inf { top: calc(100% + 8px); font-size: 13px; }
+    .u-minus-inf { left: 0; transform: translateX(-50%); }
+    .u-plus-inf { left: 100%; transform: translateX(-50%); }
+    .u-thumb { position: absolute; z-index: 1; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--muted); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--stroke), var(--shadow4); }
+    .u-track:active input:enabled ~ .u-rail .u-thumb { background: var(--brand); }
+    .u-track:hover input:enabled ~ .u-rail .u-thumb { border-width: 2px; }
+    .u-track input:focus-visible ~ .u-rail .u-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .u-track.zero-held .u-zero { color: var(--ink); }
+    .u-track.zero-held .u-zero::after { content: ' / hold'; }
+    .u-center { position: absolute; left: 50%; top: 36px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; cursor: default; }
+    /* Play, Pause and Replay are round icon buttons; the text stays as the accessible name. */
+    button[id$="play"] { width: 32px; height: 32px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 0; }
+    button[id$="play"]::before { content: ''; width: 14px; height: 14px; background: var(--ink); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+    button[id$="play"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 2l10 6-10 6z'/%3E%3C/svg%3E"); }
+    button[id$="play"][data-state="Pause"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 2h4v12H3zM9 2h4v12H9z'/%3E%3C/svg%3E"); }
+    button[id$="play"][data-state="Replay"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2a6 6 0 1 1-6 6h2a4 4 0 1 0 4-4v3L3.5 3.5 8 0z'/%3E%3C/svg%3E"); }
+    /* Math controls take the current shape's colour; the view group below the rule stays neutral. */
+    .controls-panel .sub-card:not(.view-card) input[type="range"]::-webkit-slider-thumb { background: var(--accent, var(--muted)); }
+    .controls-panel .sub-card:not(.view-card) input[type="range"]::-moz-range-thumb { background: var(--accent, var(--muted)); }
+    .controls-panel .u-thumb { background: var(--accent, var(--muted)); }
+    .controls-panel .toggle input:checked + .toggle-track { background: var(--accent, var(--brand)); border-color: var(--accent, var(--brand)); }
+    .controls-panel .axis-switch input:checked + span { background: var(--accent, var(--brand)); }
+    .controls-panel > .panel-body .view-heading, .controls-panel .view-heading { border-top: 1px solid var(--stroke); padding-top: 4px; padding-bottom: 3px; }
+    .u-center output { font-size: 15px; font-weight: 650; }
+    .u-track:has(input:disabled) { opacity: .45; cursor: default; }
+    .animation-controls > output { grid-column: 3; grid-row: 2; }
+    .animation-controls > button { grid-column: 4; grid-row: 2; }
+    .animation-controls label { min-width: 76px; }
+    .animation-controls output { min-width: 43px; }
+    .animation-caption { padding: 0 12px 10px; }
+    .cross-caption { padding: 0 12px 10px; font-size: 11px; color: var(--muted); }
+    .cross-options { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cross-options > span[aria-hidden] { display: none; }
+    .toggle { position: relative; display: inline-flex; width: 34px; min-width: 34px !important; height: 18px; cursor: pointer; }
+    .toggle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+    .toggle-track { width: 34px; border-radius: 9px; border: 1px solid var(--stroke-strong); pointer-events: none; transition: background .2s var(--ease); }
+    .toggle-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--stroke-strong); transition: transform .2s var(--ease); }
+    .toggle input:checked + .toggle-track { background: var(--brand); border-color: var(--brand); }
+    .toggle input:checked + .toggle-track::after { background: var(--on-brand); transform: translateX(16px); }
+    .toggle input:enabled:checked:hover + .toggle-track { background: var(--brand-hover); }
+    .toggle input:focus-visible + .toggle-track { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .axis-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 14px; padding: 2px; gap: 2px; margin: 0; min-width: 0; width: 100%; background: var(--surface); }
+    .axis-switch label { position: relative; cursor: pointer; flex: 1; text-align: center; }
+    .axis-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+    .axis-switch span { display: block; padding: 5px 6px; border-radius: 11px; color: var(--muted); white-space: nowrap; transition: background .1s var(--ease); }
+    .axis-switch input:enabled:hover + span { background: var(--pressed); color: var(--ink); }
+    .axis-switch input:checked + span { background: var(--brand); color: var(--on-brand); font-weight: 600; }
+    .axis-switch input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 1px; position: relative; z-index: 1; }
+    .axis-switch input:disabled + span { cursor: default; }
+    .animation-controls input:disabled, .animation-controls button:disabled, .is-disabled { opacity: .45; cursor: default; }
+    #cross-status { font-variant-numeric: tabular-nums; }
+    .cross-caption p { line-height: 1.6; margin: 8px 0 0; }
+    .stops { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; }
+    .current { margin: 12px 0 6px; font-size: 12px; font-weight: 650; }
+    .current::before { content: ''; display: inline-block; width: 18px; height: 3px; margin-right: 8px; vertical-align: middle; background: var(--active-color, var(--circle)); }
+    #current-equation { font: 20px/1.35 var(--math-font); overflow-wrap: anywhere; }
+    details { margin-top: 12px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    summary { cursor: pointer; }
+    .family { font: 17px/1.8 var(--math-font); color: var(--ink); overflow-wrap: anywhere; }
+    #curves { opacity: .22; }
+    .morph-disabled #curves { opacity: 1; }
+    .sidebar-heading { margin: 0; padding: 12px 12px 8px; font-size: 14px; font-weight: 600; }
+    .curve { --color: var(--circle); min-width: 0; width: 100%; text-align: left; color: var(--ink); background: var(--glass); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow2); margin: 0; padding: 12px; transition: background .15s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease); }
+    .curve:hover { background: var(--hover); box-shadow: var(--shadow8); transform: translateY(-2px); }
+    .curve:active { background: var(--pressed); box-shadow: var(--shadow2); transform: none; }
+    .curve-top { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 650; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--color); flex-shrink: 0; }
+    .state { margin-left: auto; color: var(--color); font-size: 9px; letter-spacing: .05em; text-transform: uppercase; }
+    .formula { display: block; font-family: var(--math-font); font-size: 26px; margin: 10px 0 8px; color: var(--color); }
+    .description { display: block; font-size: 11px; font-weight: 400; line-height: 1.6; color: var(--muted); }
+    .curve[aria-pressed="false"] { background: transparent; box-shadow: none; border-style: dashed; border-color: var(--stroke); }
+    .curve[aria-pressed="false"] .dot { background: transparent; border: 1px solid var(--color); }
+    .curve[aria-pressed="false"] .state { color: var(--muted); }
+    /* The shape name is a badge that straddles the card's top edge. */
+    .reference-panel > .sidebar-heading { padding-bottom: 4px; }
+    .reference-panel > .panel-body { gap: 16px; padding-top: 11px; }
+    .reference-panel .curve { position: relative; padding-top: 14px; padding-bottom: 9px; }
+    .reference-panel .curve-top { position: absolute; top: -1px; left: 12px; max-width: calc(100% - 24px); transform: translateY(-50%); padding: 1px 10px; border: 1px solid var(--color); border-radius: 999px; background: var(--surface); white-space: nowrap; line-height: 18px; letter-spacing: .06em; }
+    .reference-panel .curve[aria-pressed="false"] .curve-top { border-color: var(--stroke); }
+    .reference-panel .state { position: absolute; top: -1px; right: 12px; transform: translateY(-50%); padding: 0 8px; border: 1px solid var(--color); border-radius: 999px; background: var(--surface); line-height: 16px; font-weight: 650; }
+    .reference-panel .curve[aria-pressed="false"] .state { border-color: var(--stroke); }
+    .reference-panel[data-view="3d"] .curve[aria-pressed="true"] { border: 2px solid var(--color); padding-inline: 11px; background: color-mix(in srgb, var(--color) 18%, var(--surface)); box-shadow: 0 0 14px color-mix(in srgb, var(--color) 45%, transparent); }
+    .reference-panel[data-view="3d"] .curve[aria-pressed="true"] .curve-top { background: var(--color); color: var(--on-brand); }
+    .reference-panel[data-view="3d"] .curve[aria-pressed="true"] .dot { background: var(--on-brand); }
+    .reference-panel .formula { margin: 2px 0 4px; }
+    .note { padding: 0 12px 12px; font-size: 11px; line-height: 16px; color: var(--muted); }
+    .note strong { color: var(--ink); font-weight: 600; }
+    footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; padding: 8px 4px 0; border-top: 1px solid var(--stroke-strong); color: var(--muted); font-size: 11px; line-height: 16px; }
+    footer a { color: var(--ink); text-underline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    @media (min-width: 960px) and (orientation: landscape) {
+      main { --gutter: clamp(112px, 10vw, 176px); grid-template-columns: 264px minmax(0, 1fr) 300px; grid-template-areas: 'references plot controls'; gap: 14px; }
+      .reference-panel .formula { white-space: nowrap; font-size: 24px; }
+      .sidebar-heading { padding-inline: 6px; }
+      /* The page fills the window so the footer rule sits at the same height on every tab. */
+      .page { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; height: 100dvh; min-height: 560px; }
+      main { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+      footer { flex: none; box-sizing: border-box; height: 42px; align-items: center; padding-block: 4px 0; }
+      .reference-panel, .controls-panel { box-sizing: border-box; max-height: 100%; overflow-y: auto; scrollbar-width: thin; }
+      .plot-panel { align-self: stretch; display: flex; flex-direction: column; min-height: 0; }
+      .plot-panel > svg, .plot-panel > .stage { flex: 1 1 0; min-height: 0; }
+      .plot-panel > .stage { display: flex; flex-direction: column; }
+      #d3-canvas, #d4-canvas { flex: 1 1 0; min-height: 0; aspect-ratio: auto; object-fit: contain; }
+      .plot-heading, .film { flex: none; }
+      .portraits { grid-area: plot; align-self: stretch; margin: 0; grid-template-columns: repeat(2, calc(var(--gutter) * 1.22)); grid-template-rows: repeat(2, minmax(0, 1fr)); justify-content: space-between; contain: size; }
+      .portrait { display: grid; align-content: center; justify-content: start; min-width: 0; min-height: 0; container-type: size; }
+      .portrait:nth-child(even) { justify-content: end; }
+      .frame { width: min(100cqw, 66.66cqh); }
+      .reference-panel > .panel-body { grid-template-columns: minmax(0, 1fr); }
+      .plot-panel { width: min(100%, max(240px, calc(100dvh - 180px))); }
+      .intro { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 6px 4px; }
+      .intro .eyebrow { display: none; }
+      h1 { font-size: 28px; margin: 0; white-space: nowrap; }
+      .intro p { max-width: 460px; font-size: 12px; line-height: 16px; }
+    }
+    @media (min-width: 960px) and (orientation: landscape) and (max-height: 860px) {
+      .page { padding: 10px 18px; }
+      .intro { padding: 4px 4px 8px; }
+      h1 { font-size: 24px; }
+      .panel-body { gap: 6px; padding: 0 6px 6px; }
+      .sidebar-heading { padding: 8px 12px 6px; }
+      .controls-panel .plot-controls { padding: 4px 10px; row-gap: 2px; }
+      .animation-caption, .cross-caption { padding: 0 10px 6px; }
+      .current { margin: 4px 0 0; }
+      #current-equation { font-size: 17px; }
+      details { margin-top: 2px; }
+      .cross-caption p { margin-top: 4px; line-height: 16px; }
+      .range-track { margin-bottom: 6px; }
+      .reference-panel:is([data-view="3d"], [data-view="4d"]) .curve { padding-block: 11px 4px; }
+      .reference-panel:is([data-view="3d"], [data-view="4d"]) .formula { font-size: 18px; margin: 0; }
+      .reference-panel:is([data-view="3d"], [data-view="4d"]) .description { line-height: 1.35; }
+    }
+    @media (max-width: 780px) { .reference-panel > .panel-body { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) {
+      .page { padding: 14px; }
+      .tag { display: none; }
+      header { flex-wrap: wrap; gap: 8px; }
+      .dimensions { order: 1; width: 100%; }
+      .dimensions button { flex: 1; }
+      .portraits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .reference-panel > .panel-body { grid-template-columns: minmax(0, 1fr); }
+      .plot-heading { padding: 12px 12px 0; flex-wrap: wrap; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } .curve:hover, .sub-card:hover, .sub-card:focus-within { transform: none; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand"><span class="mark">QC</span> A study of quadratic curves</div>
+      <nav class="dimensions" aria-label="Dimension">
+        <button type="button" data-tab="1d">1D</button>
+        <button type="button" data-tab="2d" aria-current="page">2D</button>
+        <button type="button" data-tab="3d">3D</button>
+        <button type="button" data-tab="4d">4D</button>
+      </nav>
+      <div class="header-actions">
+        <span class="tag">ANALYTIC GEOMETRY</span>
+        <button id="menu-button" class="icon-button" type="button" popovertarget="app-menu" aria-label="Menu" title="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div id="app-menu" popover aria-label="Menu">
+          <label class="menu-row">Dark mode<span class="toggle"><input id="opt-dark" type="checkbox" role="switch"><span class="toggle-track"></span></span></label>
+          <label class="menu-row">Background images<span class="toggle"><input id="opt-images" type="checkbox" role="switch" checked><span class="toggle-track"></span></span></label>
+          <label class="menu-row solid-option">Spin (3D, 4D)<span class="toggle"><input id="opt-spin" type="checkbox" role="switch"><span class="toggle-track"></span></span></label>
+          <label class="menu-row solid-option">Light (3D, 4D)<span class="toggle"><input id="opt-light" type="checkbox" role="switch" checked><span class="toggle-track"></span></span></label>
+          <a class="menu-row" href="https://igor.iric.online" target="_blank" rel="noopener noreferrer">About the author</a>
+        </div>
+      </div>
+    </header>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow">Three curves. One coordinate plane.</div>
+        <h1 id="page-title">Same degree. Different shapes.</h1>
+      </div>
+      <p>A closed loop, an open bowl, and two separate branches. Explore three simple quadratic curves (QC), drawn together on equal-scale axes.</p>
+    </section>
+    <main>
+      <div class="portraits">
+        <div class="portrait"><div class="frame">
+          <img data-name="euclid" src="portraits/euclid-head.webp" width="500" height="750" alt="Imagined portrait of Euclid, c. 325 – c. 265 BC">
+          <a href="https://grokipedia.com/page/Euclid" target="_blank" rel="noopener noreferrer" aria-label="Read about Euclid on Grokipedia (opens in a new tab)" title="Euclid on Grokipedia"></a>
+        </div></div>
+        <div class="portrait"><div class="frame">
+          <img data-name="descartes" src="portraits/descartes-head.webp" width="500" height="750" alt="Portrait of René Descartes, 1596 – 1650">
+          <a href="https://grokipedia.com/page/Ren%C3%A9_Descartes" target="_blank" rel="noopener noreferrer" aria-label="Read about René Descartes on Grokipedia (opens in a new tab)" title="René Descartes on Grokipedia"></a>
+        </div></div>
+        <div class="portrait"><div class="frame">
+          <img data-name="fermat" src="portraits/fermat-head.webp" width="500" height="750" alt="Portrait of Pierre de Fermat, 1607 – 1665">
+          <a href="https://grokipedia.com/page/Pierre_de_Fermat" target="_blank" rel="noopener noreferrer" aria-label="Read about Pierre de Fermat on Grokipedia (opens in a new tab)" title="Pierre de Fermat on Grokipedia"></a>
+        </div></div>
+        <div class="portrait"><div class="frame">
+          <img data-name="euler" src="portraits/euler-head.webp" width="500" height="750" alt="Portrait of Leonhard Euler, 1707 – 1783">
+          <a href="https://grokipedia.com/page/Leonhard_Euler" target="_blank" rel="noopener noreferrer" aria-label="Read about Leonhard Euler on Grokipedia (opens in a new tab)" title="Leonhard Euler on Grokipedia"></a>
+        </div></div>
+      </div>
+      <section class="plot-panel" data-view="2d" aria-labelledby="plot-title">
+        <div class="plot-heading">
+          <h2 id="plot-title">The coordinate plane</h2>
+          <span class="scale-note">1 unit in x = 1 unit in y</span>
+        </div>
+        <svg id="plot" viewBox="0 0 704 704" role="img" aria-labelledby="graph-title graph-description">
+          <title id="graph-title">Circle, parabola, and hyperbola</title>
+          <desc id="graph-description">A solid curve morphs from a vertical hyperbola through a parabola to a circle. Faint reference curves show the unit circle, y equals x squared, and y squared minus x squared equals one. A purple dashed cross-section line sweeps horizontally or vertically, with small circles marking intersections. Aligned one-dimensional number lines below and to the right show the x and y coordinates of those points.</desc>
+          <defs><clipPath id="plot-clip"><rect x="42" y="42" width="556" height="556"/></clipPath></defs>
+          <g id="grid" aria-hidden="true"></g>
+          <g id="curves" clip-path="url(#plot-clip)" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path id="circle" stroke="var(--circle)"/>
+            <path id="parabola" stroke="var(--parabola)" stroke-dasharray="9 5"/>
+            <path id="hyperbola" stroke="var(--hyperbola)" stroke-dasharray="2 6"/>
+          </g>
+          <path id="morph" clip-path="url(#plot-clip)" fill="none" stroke="var(--circle)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <g id="labels" aria-hidden="true"></g>
+          <g id="cross-overlay" clip-path="url(#plot-clip)" aria-hidden="true">
+            <line id="cross-line" stroke="var(--section)" stroke-width="1.8" stroke-dasharray="7 5"/>
+            <g id="cross-points"></g>
+          </g>
+          <g id="projections" aria-hidden="true">
+            <rect x="0" y="640" width="704" height="64" fill="var(--projection)"/>
+            <rect x="640" y="0" width="64" height="704" fill="var(--projection)"/>
+            <path d="M0 640H704M640 0V704" fill="none" stroke="var(--line)"/>
+            <g id="projection-axes"></g>
+            <g id="x-projection-points"></g>
+            <g id="y-projection-points"></g>
+          </g>
+        </svg>
+      </section>
+      <section class="controls-panel" data-view="2d" aria-labelledby="controls-heading">
+        <h2 class="sidebar-heading" id="controls-heading">Animations</h2>
+        <div class="panel-body">
+        <div class="sub-card">
+        <div class="plot-controls animation-controls">
+          <label class="toggle">
+            <input id="discriminant-enabled" type="checkbox" role="switch" checked aria-label="Enable discriminant animation" aria-controls="discriminant play morph discriminant-caption">
+            <span class="toggle-track"></span>
+          </label>
+          <label for="discriminant">Discriminant</label>
+                    <div class="u-track">
+                      <!-- Slider position s runs -2..2: the top edge is Δ = s, each leg maps 0..1 to |Δ| = 1..∞. -->
+                      <input id="discriminant" type="range" min="-2" max="2" step="0.01" value="-1" aria-describedby="discriminant-help">
+                      <div class="u-rail">
+                        <span class="u-label u-minus-one" aria-hidden="true">&minus;1</span>
+                        <span class="u-label u-zero" aria-hidden="true">0</span>
+                        <span class="u-label u-plus-one" aria-hidden="true">+1</span>
+                        <span class="u-label u-minus-inf" aria-hidden="true">&minus;&infin;</span>
+                        <span class="u-label u-plus-inf" aria-hidden="true">+&infin;</span>
+                        <span class="u-thumb" aria-hidden="true"></span>
+                      </div>
+                      <div class="u-center">
+                        <output id="discriminant-value" for="discriminant">&minus;1.00</output>
+                        <button type="button" class="reset" id="play" aria-label="Play discriminant animation">Play</button>
+                      </div>
+                    </div>
+        </div>
+        <div class="animation-caption" id="discriminant-caption">
+          <div class="stops" aria-hidden="true">          <span>&minus;1 / Hyperbola</span><span>0 / Parabola</span><span>+1 / Circle</span></div>
+          <div class="stops" aria-hidden="true"><span>Both ends, &plusmn;&infin;: the lines y = &plusmn;1</span></div>
+                    <p class="current" id="current-type">Hyperbola &middot; &Delta; = &minus;1.00</p>
+                    <div id="current-equation">y<sup>2</sup> &minus; x<sup>2</sup> = 1</div>
+          <details>
+            <summary>The equation behind the animation</summary>
+            <p class="family">|&Delta;| &le; 1: &nbsp;x<sup>2</sup> + &Delta;y<sup>2</sup> &minus; (1 &minus; &Delta;<sup>2</sup>)y &minus; &Delta; = 0<br>|&Delta;| &ge; 1: &nbsp;x<sup>2</sup> + &Delta;y<sup>2</sup> &minus; &Delta; = 0</p>
+            <p>For Ax<sup>2</sup> + Bxy + Cy<sup>2</sup> + Dx + Ey + F = 0, this page uses &Delta; = AC &minus; B<sup>2</sup>/4. Here A = 1, B = 0, and C = &Delta;. The textbook discriminant B<sup>2</sup> &minus; 4AC equals &minus;4&Delta;, so its sign is opposite.</p>
+            <p>Negative: hyperbola. Zero: parabola. Positive: ellipse (a circle at +1). On the legs, a distance u from 0 to 1 gives |&Delta;| = 1 / (1 &minus; u). As &Delta; goes to +&infin; or &minus;&infin;, x<sup>2</sup>/&Delta; + y<sup>2</sup> = 1 approaches y<sup>2</sup> = 1: two parallel lines, a degenerate limit.</p>
+          </details>
+        </div>
+        </div>
+        <div class="sub-card">
+        <div class="plot-controls animation-controls">
+          <label class="toggle">
+            <input id="cross-enabled" type="checkbox" role="switch" checked aria-label="Enable cross-section animation" aria-controls="cross-section cross-play cross-overlay cross-caption">
+            <span class="toggle-track"></span>
+          </label>
+          <label for="cross-section">Cross section</label>
+          <div class="range-track"><input id="cross-section" type="range" min="-3" max="3" step="0.01" value="-3" aria-describedby="cross-help cross-status"></div>
+          <output id="cross-value" for="cross-section">&minus;3.00</output>
+          <button type="button" class="reset" id="cross-play" aria-label="Play cross-section animation">Play</button>
+        </div>
+        <div class="cross-caption" id="cross-caption">
+          <div class="cross-options">
+            <span aria-hidden="true">Section axis</span>
+            <fieldset class="axis-switch">
+              <legend class="sr-only">Cross-section axis and line direction</legend>
+              <label><input id="cross-x" type="radio" name="cross-axis" value="vertical"><span>X / Vertical</span></label>
+              <label><input id="cross-y" type="radio" name="cross-axis" value="horizontal" checked><span>Y / Horizontal</span></label>
+            </fieldset>
+            <span id="cross-status">y = &minus;3.00 &middot; 0 intersections</span>
+          </div>
+          <p id="cross-help">Circles mark crossings; the small number lines project their coordinates. Playback and dragging pause briefly at zero.</p>
+        </div>
+                  </div>
+        <h2 class="sidebar-heading view-heading">View</h2>
+        <div class="sub-card view-card">
+        <div class="plot-controls view-controls">
+          <label for="extent">View range</label>
+          <input id="extent" type="range" min="2" max="6" step="0.5" value="3" aria-describedby="range-help">
+          <output id="extent-value" for="extent">&plusmn;3</output>
+          <button type="button" class="reset" id="reset">Reset</button>
+        </div>
+        </div>
+                  </div>
+        <span id="range-help" class="sr-only">Sets both axes from minus the selected value to plus the selected value.</span>
+        <span id="discriminant-help" class="sr-only">Morphs the solid curve from two parallel lines at minus infinity, through a hyperbola at minus one, a parabola at zero and a circle at plus one, back to the parallel lines at plus infinity. Arrow keys move the slider; Home and End jump to the infinite ends. Playback and dragging pause briefly at zero. Faint curves are references.</span>
+      </section>
+      <aside class="reference-panel" data-view="2d" aria-labelledby="curve-heading">
+        <h2 id="curve-heading" class="sidebar-heading">Reference curves</h2>
+        <div class="panel-body">
+        <button type="button" class="curve" data-curve="circle" aria-pressed="true" aria-controls="circle">
+          <span class="curve-top"><span class="dot"></span>Circle</span><span class="state">Visible</span>
+          <span class="formula">x<sup>2</sup> + y<sup>2</sup> = 1</span>
+          <span class="description">An ellipse with equal semi-axes. Center (0, 0), radius 1.</span>
+        </button>
+        <button type="button" class="curve" data-curve="parabola" aria-pressed="true" aria-controls="parabola" style="--color: var(--parabola)">
+          <span class="curve-top"><span class="dot"></span>Parabola</span><span class="state">Visible</span>
+          <span class="formula">y = x<sup>2</sup></span>
+          <span class="description">Opens upward, with vertex (0, 0). Symmetric about the y-axis.</span>
+        </button>
+        <button type="button" class="curve" data-curve="hyperbola" aria-pressed="true" aria-controls="hyperbola" style="--color: var(--hyperbola)">
+          <span class="curve-top"><span class="dot"></span>Hyperbola</span><span class="state">Visible</span>
+          <span class="formula">y<sup>2</sup> &minus; x<sup>2</sup> = 1</span>
+          <span class="description">Opens up and down, with vertices (0, &minus;1) and (0, 1).</span>
+        </button>
+        </div>
+        <div class="note"><strong>Watch the shape change.</strong> Play the animation or drag the discriminant bar. The solid line is the current QC; select a card to hide or show a faint reference.</div>
+      </aside>
+    </main>
+    <footer>
+      <span>A circle is a special case of an ellipse.</span>
+      <span>a = b = 1; p = 1/4, using x<sup>2</sup> = 4py.</span>
+      <span>Created by <a href="https://igor.iric.online">igor.iric.online</a></span>
+    </footer>
+    <noscript><p>This interactive graph requires JavaScript. The three equations and their descriptions are listed above.</p></noscript>
+  </div>
+  <script>
+    const extent = document.getElementById('extent');
+    const discriminant = document.getElementById('discriminant');
+    const play = document.getElementById('play');
+    const discriminantEnabled = document.getElementById('discriminant-enabled');
+    const crossEnabled = document.getElementById('cross-enabled');
+    const crossSection = document.getElementById('cross-section');
+    const crossAxes = [...document.querySelectorAll('[name="cross-axis"]')];
+    const crossPlay = document.getElementById('cross-play');
+    const buttons = [...document.querySelectorAll('[data-curve]')];
+    const namespace = 'http://www.w3.org/2000/svg';
+    let frame = null;
+    let playhead = 3500;
+    let lastTimestamp = null;
+    const duration = 15200;
+    let crossFrame = null;
+    let crossElapsed = 0;
+    let crossLastTimestamp = null;
+    const crossDuration = 9200;
+    function crossPosition(range) {
+      const travel = crossElapsed <= 4000 ? crossElapsed : crossElapsed <= 5200 ? 4000 : crossElapsed - 1200;
+      return -range + 2 * range * travel / 8000;
+    }
+    function path(points, range) {
+      const scale = 278 / range;
+      return points.map(([x, y], i) => `${i ? 'L' : 'M'}${(320 + x * scale).toFixed(3)},${(320 - y * scale).toFixed(3)}`).join(' ');
+    }
+    const sample = (start, end, fn) => Array.from({ length: 1001 }, (_, i) => fn(start + (end - start) * i / 1000));
+    function element(tag, attributes, text) {
+      const node = document.createElementNS(namespace, tag);
+      for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    // Arrowhead with its tip at (x, y), pointing right or up: the positive end of an axis.
+    const arrowHead = (x, y, direction) => element('path', {
+      d: direction === 'right' ? `M${x},${y}l-11,-5v10Z` : `M${x},${y}l-5,11h10Z`,
+      fill: 'var(--axis)', stroke: 'none', class: 'arrow'
+    });
+    function draw() {
+      const range = Number(extent.value);
+      const scale = 278 / range;
+      const px = x => 320 + x * scale;
+      const py = y => 320 - y * scale;
+      const grid = document.getElementById('grid');
+      const labels = document.getElementById('labels');
+      grid.replaceChildren();
+      labels.replaceChildren();
+      for (let tick = -range; tick <= range; tick += 0.5) {
+        const major = Number.isInteger(tick);
+        const style = { stroke: tick === 0 ? 'var(--axis)' : major ? 'var(--grid)' : 'var(--minor-grid)', 'stroke-width': tick === 0 ? 1.3 : 1 };
+        grid.append(element('line', { x1: px(tick), y1: 42, x2: px(tick), y2: 598, ...style }));
+        grid.append(element('line', { x1: 42, y1: py(tick), x2: 598, y2: py(tick), ...style }));
+        if (major && tick !== 0) {
+          const type = { fill: 'var(--muted)', 'font-size': 12, 'font-family': 'system-ui, sans-serif' };
+          labels.append(element('text', { x: px(tick), y: 341, 'text-anchor': 'middle', ...type }, tick));
+          labels.append(element('text', { x: 307, y: py(tick) + 4, 'text-anchor': 'end', ...type }, tick));
+        }
+      }
+      const axis = { stroke: 'var(--axis)', 'stroke-width': 1.3 };
+      grid.append(element('line', { x1: 598, y1: 320, x2: 601, y2: 320, ...axis }), arrowHead(610, 320, 'right'));
+      grid.append(element('line', { x1: 320, y1: 42, x2: 320, y2: 39, ...axis }), arrowHead(320, 30, 'up'));
+      labels.append(element('text', { x: 307, y: 341, fill: 'var(--muted)', 'font-size': 12, 'text-anchor': 'end' }, '0'));
+      labels.append(element('text', { x: 616, y: 325, fill: 'var(--ink)', 'font-size': 17, 'font-style': 'italic' }, 'x'));
+      labels.append(element('text', { x: 315, y: 26, fill: 'var(--ink)', 'font-size': 17, 'font-style': 'italic' }, 'y'));
+      drawProjectionAxes(range);
+      document.getElementById('circle').setAttribute('d', path(sample(0, 2 * Math.PI, t => [Math.cos(t), Math.sin(t)]), range) + ' Z');
+      document.getElementById('parabola').setAttribute('d', path(sample(-Math.sqrt(range), Math.sqrt(range), x => [x, x*x]), range));
+      const top = sample(-range, range, x => [x, Math.sqrt(1 + x*x)]);
+      const bottom = sample(-range, range, x => [x, -Math.sqrt(1 + x*x)]);
+      document.getElementById('hyperbola').setAttribute('d', path(top, range) + ' ' + path(bottom, range));
+      document.getElementById('extent-value').textContent = '\u00b1' + range;
+      extent.setAttribute('aria-valuetext', `From minus ${range} to plus ${range} on both axes`);
+      crossSection.min = -range;
+      crossSection.max = range;
+      crossSection.value = crossPosition(range).toFixed(2);
+      drawMorph();
+    }
+    function discriminantState() {
+      const s = Number(discriminant.value);
+      const outer = Math.abs(s) > 1;
+      const inverse = outer ? Math.sign(s) * (2 - Math.abs(s)) : null;
+      const delta = !outer ? s : inverse === 0 ? Math.sign(s) * Infinity : 1 / inverse;
+      return { s, outer, inverse, delta };
+    }
+    function formatDelta(delta) {
+      const size = Math.abs(delta);
+      const text = size === Infinity ? '\u221e' : size.toFixed(size >= 100 ? 0 : 2);
+      return (delta > 0 ? '+' : delta < 0 && Number(text) !== 0 ? '\u2212' : '') + text;
+    }
+    function drawLegCurve(inverse, range) {
+      // y^2 = 1 - x^2 / delta, written with inverse = 1 / delta so infinity is simply 0.
+      const reach = inverse > 0 ? Math.min(range, 1 / Math.sqrt(inverse)) : range;
+      const top = sample(-Math.PI / 2, Math.PI / 2, angle => {
+        const x = inverse > 0 ? reach * Math.sin(angle) : reach * angle / (Math.PI / 2);
+        return [x, Math.sqrt(Math.max(0, 1 - inverse * x * x))];
+      });
+      return [path(top, range), path(top.map(([x, y]) => [x, -y]), range)];
+    }
+    function drawMorph() {
+      const { s, outer, inverse, delta } = discriminantState();
+      const t = -s;
+      const range = Number(extent.value);
+      const linear = 1 - t*t;
+      const squaredX = y => t*y*y + linear*y - t;
+      const roots = t === 0 ? [0] : [t, -1/t];
+      const cuts = [-range, ...roots.filter(y => y > -range && y < range), range].sort((a, b) => a - b);
+      const segments = [];
+      // Split at exact roots so no line bridges the empty region between branches.
+      if (outer) segments.push(...drawLegCurve(inverse, range));
+      for (let i = 0; !outer && i < cuts.length - 1; i++) {
+        const low = cuts[i], high = cuts[i + 1];
+        if (squaredX((low + high) / 2) <= 0) continue;
+        const right = sample(low, high, y => [Math.sqrt(Math.max(0, squaredX(y))), y]);
+        const left = right.map(([x, y]) => [-x, y]);
+        segments.push(path(right, range), path(left, range));
+      }
+      const infinite = Math.abs(delta) === Infinity;
+      const type = infinite ? 'Parallel lines (limit)' : delta === 1 ? 'Circle' : delta > 0 ? 'Ellipse' : delta === 0 ? 'Parabola' : 'Hyperbola';
+      const color = infinite ? 'var(--ink)' : delta > 0 ? 'var(--circle)' : delta === 0 ? 'var(--parabola)' : 'var(--hyperbola)';
+      const thumb = document.querySelector('.u-thumb');
+      thumb.style.left = `${Math.min(100, Math.max(0, (s + 1) * 50))}%`;
+      thumb.style.top = `${Math.max(0, Math.abs(s) - 1) * 100}%`;
+      thumb.style.background = color;
+      discriminant.closest('.controls-panel').style.setProperty('--accent', color);
+      const morph = document.getElementById('morph');
+      morph.setAttribute('d', segments.join(' '));
+      morph.setAttribute('stroke', color);
+      const formatted = formatDelta(delta);
+      document.getElementById('discriminant-value').textContent = discriminantEnabled.checked ? formatted : 'Off';
+      const status = document.getElementById('current-type');
+      status.textContent = `${type} \u00b7 \u0394 = ${formatted}`;
+      status.style.setProperty('--active-color', color);
+      discriminant.setAttribute('aria-valuetext', `Discriminant ${formatted}, ${type}`);
+      let equation;
+      if (infinite) equation = 'y\u00b2 = 1';
+      else if (outer) {
+        const size = Math.abs(delta).toFixed(Math.abs(delta) >= 100 ? 0 : 2);
+        equation = delta > 0 ? `x\u00b2/${size} + y\u00b2 = 1` : `y\u00b2 \u2212 x\u00b2/${size} = 1`;
+      }
+      else if (delta === 1) equation = 'x\u00b2 + y\u00b2 = 1';
+      else if (delta === 0) equation = 'y = x\u00b2';
+      else if (delta === -1) equation = 'y\u00b2 \u2212 x\u00b2 = 1';
+      else {
+        const number = value => String(Number(Math.abs(value).toFixed(6)));
+        equation = `x\u00b2 ${t < 0 ? '+' : '\u2212'} ${number(t)}y\u00b2 \u2212 ${number(linear)}y ${t < 0 ? '\u2212' : '+'} ${number(t)} = 0`;
+      }
+      document.getElementById('current-equation').textContent = equation;
+      drawCrossSection();
+    }
+    function realRoots(a, b, c) {
+      if (Math.abs(a) < 1e-12) return Math.abs(b) < 1e-12 ? [] : [-c / b];
+      const determinant = b*b - 4*a*c;
+      const tolerance = 1e-12 * (b*b + Math.abs(4*a*c) + 1);
+      if (determinant < -tolerance) return [];
+      if (Math.abs(determinant) <= tolerance) return [-b / (2*a)];
+      // This form avoids cancellation when one root is much smaller than the other.
+      const q = -0.5 * (b + (b < 0 ? -1 : 1) * Math.sqrt(determinant));
+      return [q / a, c / q];
+    }
+    function drawCrossSection() {
+      const markers = document.getElementById('cross-points');
+      if (!crossEnabled.checked) {
+        markers.replaceChildren();
+        drawProjectionPoints([], Number(extent.value));
+        document.getElementById('cross-value').textContent = 'Off';
+        document.getElementById('cross-status').textContent = 'Cross section disabled';
+        return;
+      }
+      const range = Number(extent.value);
+      const k = Number(crossSection.value);
+      const horizontal = document.getElementById('cross-y').checked;
+      const scale = 278 / range;
+      const px = x => 320 + x * scale;
+      const py = y => 320 - y * scale;
+      const line = document.getElementById('cross-line');
+      const ends = horizontal
+        ? { x1: 42, y1: py(k), x2: 598, y2: py(k) }
+        : { x1: px(k), y1: 42, x2: px(k), y2: 598 };
+      for (const [key, value] of Object.entries(ends)) line.setAttribute(key, value);
+      const state = discriminantState();
+      const t = -state.s;
+      const current = state.outer
+        ? { a: state.inverse, c: 1, e: 0, f: -1 }
+        : { a: 1, c: -t, e: -(1-t*t), f: t };
+      const references = {
+        circle: { a: 1, c: 1, e: 0, f: -1, color: 'var(--circle)', name: 'Circle reference' },
+        parabola: { a: 1, c: 0, e: -1, f: 0, color: 'var(--parabola)', name: 'Parabola reference' },
+        hyperbola: { a: 1, c: -1, e: 0, f: 1, color: 'var(--hyperbola)', name: 'Hyperbola reference' }
+      };
+      const curves = [
+        ...(discriminantEnabled.checked ? [{ ...current, color: document.getElementById('morph').getAttribute('stroke'), name: 'Current QC' }] : []),
+        ...buttons.filter(button => button.getAttribute('aria-pressed') === 'true').map(button => references[button.dataset.curve])
+      ];
+      const points = [];
+      for (const curve of curves) {
+        const roots = horizontal
+          ? realRoots(curve.a, 0, curve.c*k*k + curve.e*k + curve.f)
+          : realRoots(curve.c, curve.e, curve.a*k*k + curve.f);
+        for (const root of roots) {
+          const x = horizontal ? root : k;
+          const y = horizontal ? k : root;
+          if (Math.abs(x) > range + 1e-9 || Math.abs(y) > range + 1e-9) continue;
+          const existing = points.find(point => Math.hypot(point.x - x, point.y - y) < 1e-8);
+          if (existing) existing.names.push(curve.name);
+          else points.push({ x, y, color: curve.color, names: [curve.name] });
+        }
+      }
+      markers.replaceChildren();
+      for (const point of points) {
+        const marker = element('circle', {
+          cx: px(point.x), cy: py(point.y), r: 4.5, fill: 'var(--surface)', stroke: point.color, 'stroke-width': 2.2,
+          'data-x': point.x, 'data-y': point.y
+        });
+        marker.append(element('title', {}, `${point.names.join(', ')}: (${point.x.toFixed(3)}, ${point.y.toFixed(3)})`));
+        markers.append(marker);
+      }
+      drawProjectionPoints(points, range);
+      const axis = horizontal ? 'y' : 'x';
+      document.getElementById('cross-value').textContent = (k > 0 ? '+' : '') + k.toFixed(2);
+      document.getElementById('cross-status').textContent = `${axis} = ${k.toFixed(2)} \u00b7 ${points.length} intersection${points.length === 1 ? '' : 's'}`;
+      if (discriminantEnabled.checked && horizontal && state.inverse === 0 && Math.abs(Math.abs(k) - 1) < 1e-9) {
+        document.getElementById('cross-status').textContent += ' \u00b7 overlaps the current QC';
+      }
+      crossSection.setAttribute('aria-valuetext', `${axis} equals ${k.toFixed(2)}, ${points.length} intersections in view`);
+    }
+    function drawProjectionAxes(range) {
+      const axes = document.getElementById('projection-axes');
+      axes.replaceChildren();
+      const scale = 278 / range;
+      const style = { stroke: 'var(--axis)', 'stroke-width': 1.3 };
+      axes.append(element('line', { x1: 42, y1: 665, x2: 598, y2: 665, ...style }));
+      axes.append(element('line', { x1: 665, y1: 42, x2: 665, y2: 598, ...style }));
+      axes.append(element('line', { x1: 598, y1: 665, x2: 600, y2: 665, ...style }), arrowHead(609, 665, 'right'));
+      axes.append(element('line', { x1: 665, y1: 42, x2: 665, y2: 40, ...style }), arrowHead(665, 31, 'up'));
+      const textStyle = { fill: 'var(--muted)', 'font-size': 12, 'font-family': 'system-ui, sans-serif' };
+      for (let tick = Math.ceil(-range); tick <= range; tick++) {
+        const x = 320 + tick * scale, y = 320 - tick * scale;
+        axes.append(element('line', { x1: x, y1: 661, x2: x, y2: 669, ...style }));
+        axes.append(element('line', { x1: 661, y1: y, x2: 669, y2: y, ...style }));
+        axes.append(element('text', { x, y: 690, 'text-anchor': 'middle', ...textStyle }, tick));
+        axes.append(element('text', { x: 679, y: y + 4, ...textStyle }, tick));
+      }
+      axes.append(element('text', { x: 614, y: 670, 'font-style': 'italic', ...textStyle }, 'x'));
+      axes.append(element('text', { x: 661, y: 26, 'font-style': 'italic', ...textStyle }, 'y'));
+      axes.append(element('text', { x: 665, y: 680, 'text-anchor': 'middle', ...textStyle }, '1D'));
+    }
+    function drawProjectionPoints(points, range) {
+      for (const axis of ['x', 'y']) {
+        const group = document.getElementById(`${axis}-projection-points`);
+        group.replaceChildren();
+        const unique = [];
+        for (const point of points) {
+          const value = point[axis];
+          const existing = unique.find(other => Math.abs(other.value - value) < 1e-8);
+          if (existing) existing.names.push(...point.names);
+          else unique.push({ value, color: point.color, names: [...point.names] });
+        }
+        for (const point of unique) {
+          const coordinate = 320 + (axis === 'x' ? 1 : -1) * point.value * 278 / range;
+          const marker = element('circle', {
+            cx: axis === 'x' ? coordinate : 665, cy: axis === 'y' ? coordinate : 665,
+            r: 4.5, fill: 'var(--surface)', stroke: point.color, 'stroke-width': 2.2, 'data-value': point.value
+          });
+          marker.append(element('title', {}, `${axis} = ${point.value.toFixed(3)}: ${[...new Set(point.names)].join(', ')}`));
+          group.append(marker);
+        }
+      }
+    }
+    function updateCrossPlayButton() {
+      const label = crossFrame !== null ? 'Pause' : crossElapsed >= crossDuration ? 'Replay' : 'Play';
+      crossPlay.textContent = crossPlay.title = crossPlay.dataset.state = label;
+      crossPlay.setAttribute('aria-label', `${label} cross-section animation`);
+    }
+    function pauseCrossSection() {
+      if (crossFrame !== null) cancelAnimationFrame(crossFrame);
+      crossFrame = null;
+      crossLastTimestamp = null;
+      updateCrossPlayButton();
+    }
+    function animateCrossSection(timestamp) {
+      if (crossLastTimestamp !== null) crossElapsed = Math.min(crossDuration, crossElapsed + timestamp - crossLastTimestamp);
+      crossLastTimestamp = timestamp;
+      const range = Number(extent.value);
+      crossSection.value = crossPosition(range).toFixed(2);
+      drawCrossSection();
+      if (crossElapsed >= crossDuration) pauseCrossSection();
+      else crossFrame = requestAnimationFrame(animateCrossSection);
+    }
+    function syncAnimationControls() {
+      const morphEnabled = discriminantEnabled.checked;
+      if (!morphEnabled) { pause(); discriminantDetent.cancel(); }
+      discriminant.disabled = !morphEnabled;
+      play.disabled = !morphEnabled;
+      document.getElementById('discriminant-caption').hidden = !morphEnabled;
+      document.getElementById('morph').style.display = morphEnabled ? '' : 'none';
+      document.querySelector('.plot-panel').classList.toggle('morph-disabled', !morphEnabled);
+      const sectionEnabled = crossEnabled.checked;
+      if (!sectionEnabled) { pauseCrossSection(); crossDetent.cancel(); }
+      crossSection.disabled = !sectionEnabled;
+      crossPlay.disabled = !sectionEnabled;
+      crossAxes.forEach(input => { input.disabled = !sectionEnabled; });
+      document.getElementById('cross-overlay').style.display = sectionEnabled ? '' : 'none';
+      document.getElementById('cross-caption').classList.toggle('is-disabled', !sectionEnabled);
+      drawMorph();
+    }
+    function updatePlayButton() {
+      const label = frame !== null ? 'Pause' : playhead >= duration ? 'Replay' : 'Play';
+      play.textContent = play.title = play.dataset.state = label;
+      play.setAttribute('aria-label', `${label} discriminant animation`);
+    }
+    function pause() {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      lastTimestamp = null;
+      updatePlayButton();
+    }
+    function animate(timestamp) {
+      if (lastTimestamp !== null) playhead = Math.min(duration, playhead + timestamp - lastTimestamp);
+      lastTimestamp = timestamp;
+      const position = playhead < 7000 ? -2 + playhead / 3500 : playhead <= 8200 ? 0 : (playhead - 8200) / 3500;
+      discriminant.value = position.toFixed(2);
+      drawMorph();
+      if (playhead >= duration) pause();
+      else frame = requestAnimationFrame(animate);
+    }
+    function setVisibility(button, visible) {
+      button.setAttribute('aria-pressed', String(visible));
+      button.querySelector('.state').textContent = visible ? 'Visible' : 'Hidden';
+      document.getElementById(button.dataset.curve).style.display = visible ? '' : 'none';
+      drawCrossSection();
+    }
+    for (const button of buttons) {
+      button.addEventListener('click', () => setVisibility(button, button.getAttribute('aria-pressed') !== 'true'));
+    }
+    function bindZeroDetent(input, apply) {
+      let dragging = false, previous = Number(input.value), pending = 0, timer = null;
+      const track = input.parentElement;
+      function cancel() {
+        if (timer !== null) clearTimeout(timer);
+        timer = null;
+        dragging = false;
+        track.classList.remove('zero-held');
+      }
+      input.addEventListener('pointerdown', () => {
+        cancel();
+        dragging = true;
+        previous = Number(input.value);
+      });
+      input.addEventListener('input', () => {
+        const value = Number(input.value);
+        if (dragging && timer !== null) {
+          pending = value;
+          input.value = '0';
+        } else if (dragging && ((previous < 0 && value >= 0) || (previous > 0 && value <= 0))) {
+          pending = value;
+          input.value = '0';
+          track.classList.add('zero-held');
+          timer = setTimeout(() => {
+            timer = null;
+            track.classList.remove('zero-held');
+            if (dragging && !input.disabled) { input.value = String(pending); apply(); }
+          }, 600);
+        }
+        previous = value;
+        apply();
+      });
+      window.addEventListener('pointerup', cancel);
+      window.addEventListener('pointercancel', cancel);
+      input.addEventListener('blur', cancel);
+      return { cancel };
+    }
+    extent.addEventListener('input', () => { crossDetent.cancel(); draw(); });
+    const discriminantDetent = bindZeroDetent(discriminant, () => {
+      pause();
+      const position = Number(discriminant.value);
+      playhead = position <= 0 ? (position + 2) * 3500 : 8200 + position * 3500;
+      updatePlayButton();
+      drawMorph();
+    });
+    function bindUTrack(track, input) {
+      let dragging = false;
+      function pointOnTrack(event) {
+        const rail = track.querySelector('.u-rail').getBoundingClientRect();
+        const x = event.clientX - rail.left, y = event.clientY - rail.top;
+        const clamp = (value, max) => Math.min(max, Math.max(0, value));
+        const across = clamp(x, rail.width), down = clamp(y, rail.height);
+        return [
+          { position: across / rail.width * 2 - 1, distance: Math.hypot(x - across, y) },
+          { position: -1 - down / rail.height, distance: Math.hypot(x, y - down) },
+          { position: 1 + down / rail.height, distance: Math.hypot(x - rail.width, y - down) }
+        ].sort((a, b) => a.distance - b.distance)[0];
+      }
+      function moveThumb(event) {
+        input.value = pointOnTrack(event).position.toFixed(2);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      track.addEventListener('pointerdown', event => {
+        if (input.disabled || event.button !== 0 || event.target.closest('.u-center') || pointOnTrack(event).distance > 18) return;
+        event.preventDefault();
+        dragging = true;
+        track.setPointerCapture?.(event.pointerId);
+        input.dispatchEvent(new PointerEvent('pointerdown'));
+        moveThumb(event);
+      });
+      track.addEventListener('pointermove', event => { if (dragging) moveThumb(event); });
+      for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, () => { dragging = false; });
+    }
+    bindUTrack(document.querySelector('.u-track'), discriminant);
+    play.addEventListener('click', () => {
+      if (frame !== null) { pause(); return; }
+      if (playhead >= duration) {
+        playhead = 0;
+        discriminant.value = '-2';
+        drawMorph();
+      }
+      lastTimestamp = null;
+      frame = requestAnimationFrame(animate);
+      updatePlayButton();
+    });
+    const crossDetent = bindZeroDetent(crossSection, () => {
+      pauseCrossSection();
+      const range = Number(extent.value);
+      const fraction = (Number(crossSection.value) + range) / (2 * range);
+      crossElapsed = fraction * 8000 + (fraction > 0.5 ? 1200 : 0);
+      updateCrossPlayButton();
+      drawCrossSection();
+    });
+    crossAxes.forEach(input => input.addEventListener('change', drawCrossSection));
+    discriminantEnabled.addEventListener('change', syncAnimationControls);
+    crossEnabled.addEventListener('change', syncAnimationControls);
+    crossPlay.addEventListener('click', () => {
+      if (crossFrame !== null) { pauseCrossSection(); return; }
+      if (crossElapsed >= crossDuration) {
+        crossElapsed = 0;
+        crossSection.value = crossSection.min;
+        drawCrossSection();
+      }
+      crossLastTimestamp = null;
+      crossFrame = requestAnimationFrame(animateCrossSection);
+      updateCrossPlayButton();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { pause(); pauseCrossSection(); discriminantDetent.cancel(); crossDetent.cancel(); }
+    });
+    document.getElementById('reset').addEventListener('click', () => {
+      pause();
+      pauseCrossSection();
+      discriminantDetent.cancel();
+      crossDetent.cancel();
+      playhead = 3500;
+      crossElapsed = 0;
+      document.getElementById('cross-y').checked = true;
+      discriminantEnabled.checked = true;
+      crossEnabled.checked = true;
+      discriminant.value = '-1';
+      extent.value = '3';
+      buttons.forEach(button => setVisibility(button, true));
+      updatePlayButton();
+      updateCrossPlayButton();
+      syncAnimationControls();
+      draw();
+    });
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.querySelectorAll('.portraits img').forEach(img => img.src = `portraits/${img.dataset.name}-head${dark ? '-dark' : ''}.webp?v=2`);
+      document.getElementById('opt-dark').checked = dark;
+    }
+    document.getElementById('opt-dark').addEventListener('change', event => setTheme(event.target.checked));
+    document.getElementById('opt-images').addEventListener('change', event => document.documentElement.classList.toggle('no-portraits', !event.target.checked));
+    document.getElementById('app-menu').addEventListener('beforetoggle', event => {
+      if (event.newState !== 'open') return;
+      const button = document.getElementById('menu-button').getBoundingClientRect();
+      event.target.style.top = `${button.bottom + 8}px`;
+      event.target.style.right = `${document.documentElement.clientWidth - button.right}px`;
+      const solid = ['3d', '4d'].includes(document.querySelector('[data-tab][aria-current]').dataset.tab);
+      event.target.querySelectorAll('.solid-option').forEach(row => {
+        row.classList.toggle('is-disabled', !solid);
+        row.querySelector('input').disabled = !solid;
+      });
+    });
+    setTheme(matchMedia('(prefers-color-scheme: dark)').matches);
+    draw();
+    window.qcViews = {};
+  </script>
+  <script src="view-1d.js"></script>
+  <script src="view-3d.js"></script>
+  <script src="view-4d.js"></script>
+  <script>
+    (() => {
+      const tabs = [...document.querySelectorAll('[data-tab]')];
+      const fields = [document.querySelector('.eyebrow'), document.getElementById('page-title'), document.querySelector('.intro p'), ...[...document.querySelectorAll('footer span')].slice(0, 2)];
+      const flat = fields.map(node => node.innerHTML);
+      let current = '2d';
+      function show(name) {
+        if (current === '2d') { pause(); pauseCrossSection(); discriminantDetent.cancel(); crossDetent.cancel(); }
+        else qcViews[current].leave();
+        current = name;
+        document.querySelectorAll('[data-view]').forEach(node => { node.hidden = node.dataset.view !== name; });
+        tabs.forEach(tab => tab.dataset.tab === name ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current'));
+        const view = qcViews[name];
+        if (view) [view.eyebrow, view.title, view.lead, ...view.footer].forEach((text, i) => { fields[i].textContent = text; });
+        else fields.forEach((node, i) => { node.innerHTML = flat[i]; });
+        view?.enter();
+      }
+      const fromHash = () => show(qcViews[location.hash.slice(1)] ? location.hash.slice(1) : '2d');
+      tabs.forEach(tab => tab.addEventListener('click', () => { location.hash = tab.dataset.tab; }));
+      window.addEventListener('hashchange', fromHash);
+      fromHash();
+    })();
+  </script>
+</body>
+</html>
