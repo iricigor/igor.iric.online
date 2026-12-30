@@ -1,4 +1,5 @@
 (() => {
+  const { sample, element, arrowHead, bindZeroDetent } = window.qcCore;
   document.querySelector('main').insertAdjacentHTML('beforeend', `
     <section class="plot-panel" data-view="1d" hidden aria-labelledby="d1-plot-title">
       <div class="plot-heading"><h2 id="d1-plot-title">The number line</h2><span class="scale-note">x&sup2; = k</span></div>
