@@ -54,6 +54,8 @@ a.menu-row { color: var(--ink); text-decoration: none; }
 .dimensions [aria-current="page"] svg { color: inherit; }
 .dimensions button:disabled { opacity: .5; cursor: not-allowed; }
 .dimensions button:enabled:not([aria-current]):hover { background-color: var(--hover); color: var(--ink); }
+.dimensions #space-time-hint { --tab-color: var(--muted); grid-column: 3; background: transparent; padding-inline: 0; }
+.dimensions #space-time-hint:hover { background-color: var(--hover); }
 [hidden] { display: none !important; }
 .plot-controls.extent-row { display: flex; align-items: center; gap: 10px; }
 .extent-row label { white-space: nowrap; }

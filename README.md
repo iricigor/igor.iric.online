@@ -15,6 +15,9 @@ The tab bar keeps the same total width in both modes. Its 400px of tab space
 holds five 80px tabs, or four 90px tabs with a reserved 40px slot for 2+1D.
 The border, padding, and gaps add 14px; on mobile these proportions scale to
 the available width so the surrounding header controls do not shift.
+The reserved slot shows a small plus button that opens the menu, focuses
+Show space + time views, and highlights that row three times without changing
+the setting. Reduced-motion users get a steady highlight instead.
 
 The `/cv/` page (`$web/cv/index.html`) summarizes `$web/assets/files/IRIC-CV-2026.pdf`.
 When replacing the PDF, update the HTML summary and both download links.

@@ -1,6 +1,7 @@
 // Theme, menu and switching between views.
 (() => {
   const { t, translateDOM, setLanguage } = window.qcI18n;
+  let spaceTimeAttention;
   function setTheme(dark) {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.querySelectorAll('.portraits img').forEach(img => {
@@ -13,7 +14,10 @@
   document.getElementById('opt-dark').addEventListener('change', event => setTheme(event.target.checked));
   document.getElementById('opt-images').addEventListener('change', event => document.documentElement.classList.toggle('no-portraits', !event.target.checked));
   document.getElementById('app-menu').addEventListener('beforetoggle', event => {
-    if (event.newState !== 'open') return;
+    if (event.newState !== 'open') {
+      spaceTimeAttention?.cancel();
+      return;
+    }
     const button = document.getElementById('menu-button').getBoundingClientRect();
     event.target.style.top = `${button.bottom + 8}px`;
     event.target.style.right = `${document.documentElement.clientWidth - button.right}px`;
@@ -29,6 +33,23 @@
   const fields = [document.querySelector('.eyebrow'), document.getElementById('page-title'), document.querySelector('.intro p'), ...[...document.querySelectorAll('footer span')].slice(0, 2)];
   const flat = fields.map(node => node.innerHTML);
   const spaceTime = document.getElementById('opt-space-time');
+  const spaceTimeHint = document.getElementById('space-time-hint');
+  spaceTimeHint.addEventListener('click', () => {
+    document.getElementById('app-menu').showPopover();
+    spaceTime.focus({ preventScroll: true });
+    spaceTimeAttention?.cancel();
+    const brand = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim();
+    const highlight = { backgroundColor: `color-mix(in srgb, ${brand} 18%, transparent)`, boxShadow: `inset 0 0 0 2px ${brand}` };
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    spaceTimeAttention = spaceTime.closest('.menu-row').animate(
+      reduced ? [highlight, highlight] : [
+        { backgroundColor: 'transparent', boxShadow: 'inset 0 0 0 2px transparent' },
+        highlight,
+        { backgroundColor: 'transparent', boxShadow: 'inset 0 0 0 2px transparent' }
+      ],
+      { duration: reduced ? 2100 : 700, iterations: reduced ? 1 : 3, easing: 'ease-in-out' }
+    );
+  });
   const language = document.getElementById('language');
   let current = '2d';
   function intro() {
@@ -62,6 +83,8 @@
   function syncSpaceTime() {
     document.documentElement.dataset.spaceTime = String(spaceTime.checked);
     document.querySelector('[data-tab="2+1d"]').hidden = !spaceTime.checked;
+    spaceTimeHint.hidden = spaceTime.checked;
+    spaceTimeAttention?.cancel();
     document.querySelector('[data-label-4d]').textContent = spaceTime.checked ? '3+1D' : '4D';
     localStorage.setItem('qc-space-time', String(spaceTime.checked));
     window.dispatchEvent(new CustomEvent('qc-space-time-change'));
