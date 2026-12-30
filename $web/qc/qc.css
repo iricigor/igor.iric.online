@@ -32,9 +32,13 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 }
 #app-menu { position: fixed; inset: auto; margin: 0; min-width: 230px; padding: 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow8); }
 #app-menu:popover-open { display: grid; gap: 2px; }
+.menu-group { display: grid; gap: 2px; }
+.menu-group + .menu-group { margin-top: 6px; }
+.menu-group-title { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 10px; color: var(--muted); font-size: 11px; font-weight: 600; }
+.menu-group-title::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
 .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 8px 10px; border-radius: 10px; font-size: 13px; cursor: pointer; }
 .menu-row:hover { background: var(--hover); }
-a.menu-row { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: var(--ink); text-decoration: none; }
+a.menu-row { color: var(--ink); text-decoration: none; }
 .no-portraits .portraits { display: none; }
 .dimensions { display: flex; gap: 2px; margin-right: auto; padding: 2px; border: 1px solid var(--stroke); border-radius: 14px; }
 .dimensions button { min-width: 44px; padding: 3px 10px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; }
