@@ -75,6 +75,15 @@
         ${card('one', '--section', 'One-sheet hyperboloid', 'x&sup2; + y&sup2; &minus; z&sup2; = 1', 'The hyperbola, spun the other way.')}
         ${card('saddle', '--section', 'Saddle', 'z = x&sup2; &minus; y&sup2;', 'A parabola sliding along a parabola.')}
       </div>
+      <details class="degenerate-disclosure">
+        <summary>Degenerate surfaces <sup class="degenerate-help" title="Only genuinely new quadratic degeneracies are shown. Linear lower-dimensional objects and extrusions of earlier shapes are excluded." aria-label="About degenerate surfaces">*</sup></summary>
+        <div class="degenerate-list">
+          <button type="button" class="degenerate-shape" data-surface="cone" aria-pressed="false" style="--color: var(--section)">
+            <span class="degenerate-name"><span class="dot"></span>Cone</span>
+            <span class="degenerate-formula">x&sup2; + y&sup2; &minus; z&sup2; = 0</span>
+          </button>
+        </div>
+      </details>
     </aside>`);
 
   const $ = id => document.getElementById(id);
@@ -89,6 +98,7 @@
   // Surfaces of revolution around the vertical axis: x² + y² = a·z² + b·z + c.
   const extras = {
     one: { q: [1, 0, 1], name: 'Hyperboloid of one sheet', equation: 'x\u00b2 + y\u00b2 \u2212 z\u00b2 = 1' },
+    cone: { q: [1, 0, 0], name: 'Cone', equation: 'x\u00b2 + y\u00b2 \u2212 z\u00b2 = 0' },
     saddle: { q: null, name: 'Hyperbolic paraboloid', equation: 'z = x\u00b2 \u2212 y\u00b2' }
   };
   const family = { sphere: 1, paraboloid: 0, two: -1 };

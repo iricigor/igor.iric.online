@@ -11,10 +11,12 @@
   const crossAxes = [...document.querySelectorAll('[name="cross-axis"]')];
   const crossPlay = document.getElementById('cross-play');
   const buttons = [...document.querySelectorAll('[data-curve]')];
+  const degenerateButton = document.querySelector('[data-degenerate-curve]');
   const compareReferences = document.getElementById('compare-references');
   const referencePanel = document.querySelector('.reference-panel[data-view="2d"]');
   const referenceVisibility = new Set(buttons.map(button => button.dataset.curve));
   const shapeDiscriminants = { circle: 1, parabola: 0, hyperbola: -1 };
+  let degenerate = false;
   let frame = null;
   let playhead = 3500;
   let lastTimestamp = null;
@@ -95,9 +97,13 @@
     const roots = t === 0 ? [0] : [t, -1/t];
     const cuts = [-range, ...roots.filter(y => y > -range && y < range), range].sort((a, b) => a - b);
     const segments = [];
+    if (degenerate) segments.push(
+      path([[-range, -range], [range, range]], range),
+      path([[-range, range], [range, -range]], range)
+    );
     // Split at exact roots so no line bridges the empty region between branches.
-    if (outer) segments.push(...drawLegCurve(inverse, range));
-    for (let i = 0; !outer && i < cuts.length - 1; i++) {
+    if (!degenerate && outer) segments.push(...drawLegCurve(inverse, range));
+    for (let i = 0; !degenerate && !outer && i < cuts.length - 1; i++) {
       const low = cuts[i], high = cuts[i + 1];
       if (squaredX((low + high) / 2) <= 0) continue;
       const right = sample(low, high, y => [Math.sqrt(Math.max(0, squaredX(y))), y]);
@@ -105,8 +111,8 @@
       segments.push(path(right, range), path(left, range));
     }
     const infinite = Math.abs(delta) === Infinity;
-    const type = translate(infinite ? 'Parallel lines (limit)' : delta === 1 ? 'Circle' : delta > 0 ? 'Ellipse' : delta === 0 ? 'Parabola' : 'Hyperbola');
-    const color = infinite ? 'var(--ink)' : delta > 0 ? 'var(--circle)' : delta === 0 ? 'var(--parabola)' : 'var(--hyperbola)';
+    const type = translate(degenerate ? 'Two crossing lines' : infinite ? 'Parallel lines (limit)' : delta === 1 ? 'Circle' : delta > 0 ? 'Ellipse' : delta === 0 ? 'Parabola' : 'Hyperbola');
+    const color = degenerate ? 'var(--hyperbola)' : infinite ? 'var(--ink)' : delta > 0 ? 'var(--circle)' : delta === 0 ? 'var(--parabola)' : 'var(--hyperbola)';
     const thumb = document.querySelector('.u-thumb');
     thumb.style.left = `${Math.min(100, Math.max(0, (s + 1) * 50))}%`;
     thumb.style.top = `${Math.max(0, Math.abs(s) - 1) * 100}%`;
@@ -116,13 +122,14 @@
     morph.setAttribute('d', segments.join(' '));
     morph.setAttribute('stroke', color);
     const formatted = formatDelta(delta);
-    document.getElementById('discriminant-value').textContent = discriminantEnabled.checked ? formatted : translate('Off');
+    document.getElementById('discriminant-value').textContent = degenerate ? '\u2014' : discriminantEnabled.checked ? formatted : translate('Off');
     const status = document.getElementById('current-type');
-    status.textContent = `${type} \u00b7 \u0394 = ${formatted}`;
+    status.textContent = degenerate ? type : `${type} \u00b7 \u0394 = ${formatted}`;
     status.style.setProperty('--active-color', color);
-    discriminant.setAttribute('aria-valuetext', translate('Discriminant {value}, {type}', { value: formatted, type }));
+    discriminant.setAttribute('aria-valuetext', degenerate ? type : translate('Discriminant {value}, {type}', { value: formatted, type }));
     let equation;
-    if (infinite) equation = 'y\u00b2 = 1';
+    if (degenerate) equation = 'x\u00b2 \u2212 y\u00b2 = 0';
+    else if (infinite) equation = 'y\u00b2 = 1';
     else if (outer) {
       const size = Math.abs(delta).toFixed(Math.abs(delta) >= 100 ? 0 : 2);
       equation = delta > 0 ? `x\u00b2/${size} + y\u00b2 = 1` : `y\u00b2 \u2212 x\u00b2/${size} = 1`;
@@ -144,13 +151,14 @@
     buttons.forEach(button => {
       const key = button.dataset.curve;
       const visible = comparing && referenceVisibility.has(key);
-      button.setAttribute('aria-pressed', String(comparing ? visible : Number(discriminant.value) === shapeDiscriminants[key]));
+      button.setAttribute('aria-pressed', String(!degenerate && (comparing ? visible : Number(discriminant.value) === shapeDiscriminants[key])));
       button.setAttribute('aria-controls', comparing ? key : 'morph');
       const badge = button.querySelector('.state');
       badge.hidden = !comparing;
       badge.textContent = translate(visible ? 'Visible' : 'Hidden');
       document.getElementById(key).style.display = visible ? '' : 'none';
     });
+    degenerateButton?.setAttribute('aria-pressed', String(degenerate));
     document.getElementById('morph').style.display = !comparing || discriminantEnabled.checked ? '' : 'none';
     document.querySelector('.plot-panel').classList.toggle('morph-disabled', comparing && !discriminantEnabled.checked);
     document.getElementById('reference-help').textContent = translate(comparing
@@ -179,7 +187,9 @@
     for (const [key, value] of Object.entries(ends)) line.setAttribute(key, value);
     const state = discriminantState();
     const t = -state.s;
-    const current = state.outer
+    const current = degenerate
+      ? { a: 1, c: -1, e: 0, f: 0 }
+      : state.outer
       ? { a: state.inverse, c: 1, e: 0, f: -1 }
       : { a: 1, c: -t, e: -(1-t*t), f: t };
     const references = {
@@ -290,6 +300,7 @@
   function syncAnimationControls() {
     const morphEnabled = discriminantEnabled.checked;
     if (!morphEnabled) {
+      degenerate = false;
       pause(); discriminantDetent.cancel();
       if (!compareReferences.checked) {
         discriminant.value = String(Math.round(Math.max(-1, Math.min(1, Number(discriminant.value)))));
@@ -324,6 +335,7 @@
     if (lastTimestamp !== null) playhead = Math.min(duration, playhead + timestamp - lastTimestamp);
     lastTimestamp = timestamp;
     const position = playhead < 7000 ? -2 + playhead / 3500 : playhead <= 8200 ? 0 : (playhead - 8200) / 3500;
+    degenerate = false;
     discriminant.value = position.toFixed(2);
     drawMorph();
     if (playhead >= duration) pause();
@@ -346,6 +358,7 @@
         setVisibility(button, !referenceVisibility.has(button.dataset.curve));
         return;
       }
+      degenerate = false;
       pause();
       discriminantDetent.cancel();
       discriminant.value = String(shapeDiscriminants[button.dataset.curve]);
@@ -354,17 +367,20 @@
     });
   }
   compareReferences.addEventListener('change', () => {
+    if (compareReferences.checked) degenerate = false;
     if (compareReferences.checked) buttons.forEach(button => referenceVisibility.add(button.dataset.curve));
     syncAnimationControls();
   });
   extent.addEventListener('input', () => { crossDetent.cancel(); draw(); });
   const discriminantDetent = bindZeroDetent(discriminant, () => {
+    degenerate = false;
     pause();
     seekMorph();
     drawMorph();
   });
   bindUTrack(document.querySelector('.u-track'), discriminant);
   play.addEventListener('click', () => {
+    degenerate = false;
     if (frame !== null) { pause(); return; }
     if (playhead >= duration) {
       playhead = 0;
@@ -413,11 +429,19 @@
     discriminant.value = '-1';
     extent.value = '3';
     compareReferences.checked = false;
+    degenerate = false;
     buttons.forEach(button => referenceVisibility.add(button.dataset.curve));
     updatePlayButton();
     updateCrossPlayButton();
     syncAnimationControls();
     draw();
+  });
+  degenerateButton?.addEventListener('click', () => {
+    pause();
+    discriminantDetent.cancel();
+    compareReferences.checked = false;
+    degenerate = true;
+    drawMorph();
   });
   draw();
 
