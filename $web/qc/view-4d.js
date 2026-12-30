@@ -307,7 +307,9 @@
     }
 
     $('d4-slice-label').textContent = `${solid.names[index]} = ${signed(cut)}${curve.empty ? ' · empty' : ''}`;
-    $('d4-k-label').textContent = `Fixed variable: ${solid.fixed}`;
+    $('d4-k-label').textContent = document.documentElement.dataset.spaceTime === 'true'
+      ? 'Moment in time'
+      : `Fixed variable: ${solid.fixed}`;
     $('d4-k-value').textContent = signed(value);
     $('d4-m-value').textContent = sliced ? signed(cut) : 'Off';
     secondInputs.forEach((input, i) => { input.nextElementSibling.textContent = solid.names[i]; });
@@ -364,6 +366,31 @@
     $('d4-m-caption').classList.toggle('is-disabled', !on);
     draw();
   }
+  function syncSpaceTime() {
+    const on = document.documentElement.dataset.spaceTime === 'true';
+    if (on) {
+      stopPlay('k');
+      fixedInputs[3].checked = true;
+    }
+    fixedInputs.forEach(input => { input.disabled = on; });
+    const fieldset = fixedInputs[0].closest('fieldset');
+    fieldset.hidden = on;
+    fieldset.title = on ? 'Time is fixed as the changing variable in the 3+1D view.' : '';
+    fieldset.setAttribute('aria-disabled', String(on));
+    $('d4-controls-heading').textContent = on ? 'Time' : 'Animations';
+    $('d4-plot-title').textContent = on ? 'The 3D frame at time t' : 'The 3D slice';
+    $('d4-reference-heading').textContent = on ? 'Surfaces evolving through time' : '4D shapes';
+    window.qcViews['4d'].eyebrow = on ? 'Three dimensions of space. One of time.' : 'Four variables. One slice at a time.';
+    window.qcViews['4d'].title = on ? 'Space, frame by frame.' : 'Surfaces that change.';
+    window.qcViews['4d'].lead = on
+      ? 'Fix a moment in time and the 3+1D equation leaves a surface in x, y, z. Play time to watch that surface evolve.'
+      : 'Fix one of the four variables and a 3D surface remains. Move that value to watch the 4D shape pass through our space.';
+    window.qcViews['4d'].footer = on
+      ? ['Each frame is a 3D slice of a 3+1D equation.', 'Time moves; the three spatial dimensions stay fixed.']
+      : ['A slice of a 4D quadric is a 3D quadric.', 'Fix one variable; watch the other three.'];
+    draw();
+  }
+  window.addEventListener('qc-space-time-change', syncSpaceTime);
   mEnabled.addEventListener('change', syncEnabled);
   [...fixedInputs, ...secondInputs, light].forEach(input => input.addEventListener('change', draw));
   spin.addEventListener('change', run);
@@ -437,4 +464,5 @@
       frame = null; last = null;
     }
   };
+  syncSpaceTime();
 })();
