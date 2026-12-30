@@ -50,7 +50,7 @@
         </div>
         <div class="sub-card">
           <div class="plot-controls animation-controls">
-            <label class="toggle"><input id="d4-m-enabled" type="checkbox" role="switch" checked aria-label="Enable second slice"><span class="toggle-track"></span></label>
+            <label class="toggle"><input id="d4-m-enabled" type="checkbox" role="switch" aria-label="Enable second slice"><span class="toggle-track"></span></label>
             <label for="d4-m">Second slice</label>
             ${slider('d4-m', 0.5, 'Position of the second slice')}
           </div>
@@ -393,7 +393,7 @@
   $('d4-reset').addEventListener('click', () => {
     stopPlay('k'); stopPlay('m');
     key = 'saddle'; yaw = .7; pitch = .42;
-    spin.checked = false; light.checked = mEnabled.checked = true;
+    spin.checked = mEnabled.checked = false; light.checked = true;
     fixedInputs[3].checked = secondInputs[2].checked = true;
     extent.value = 2.5;
     applyExtent();
@@ -421,6 +421,7 @@
   });
   new ResizeObserver(draw).observe(canvas);
   new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  syncEnabled();
 
   window.qcViews['4d'] = {
     eyebrow: 'Four variables. One slice at a time.',
