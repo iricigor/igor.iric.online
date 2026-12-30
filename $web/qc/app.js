@@ -1,6 +1,14 @@
 // Theme, menu and switching between views.
 (() => {
   const { t, translateDOM, setLanguage } = window.qcI18n;
+  function readPreference(key) {
+    try { return localStorage.getItem(key); }
+    catch (error) { console.warn(`Could not read ${key}:`, error); return null; }
+  }
+  function savePreference(key, value) {
+    try { localStorage.setItem(key, value); }
+    catch (error) { console.warn(`Could not save ${key}:`, error); }
+  }
   function setTheme(dark) {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.querySelectorAll('.portraits img').forEach(img => {
@@ -53,17 +61,34 @@
     Object.values(qcViews).forEach(view => view.localize());
     intro();
   }
-  const savedLanguage = localStorage.getItem('qc-language');
-  language.value = ['en', 'sr-Latn', 'cs'].includes(savedLanguage) ? savedLanguage : 'en';
+  const savedLanguage = readPreference('qc-language');
+  const hasSavedLanguage = ['en', 'sr-Latn', 'cs'].includes(savedLanguage);
+  let languageChanged = false;
+  language.value = hasSavedLanguage ? savedLanguage : 'en';
   language.addEventListener('change', () => {
+    languageChanged = true;
     localize();
-    localStorage.setItem('qc-language', language.value);
+    savePreference('qc-language', language.value);
   });
+  async function detectLanguage() {
+    try {
+      const response = await fetch('https://api.country.is/', { signal: AbortSignal.timeout(3000) });
+      if (!response.ok) throw new Error(`Country lookup failed: HTTP ${response.status}`);
+      const { country } = await response.json();
+      if (typeof country !== 'string' || !/^[A-Z]{2}$/.test(country)) throw new Error('Country lookup returned an invalid country');
+      if (languageChanged) return;
+      language.value = country === 'RS' ? 'sr-Latn' : country === 'CZ' ? 'cs' : 'en';
+      localize();
+      savePreference('qc-language', language.value);
+    } catch (error) {
+      console.warn('Country detection unavailable; keeping the current language:', error);
+    }
+  }
   function syncSpaceTime() {
     document.documentElement.dataset.spaceTime = String(spaceTime.checked);
     document.querySelector('[data-tab="2+1d"]').hidden = !spaceTime.checked;
     document.querySelector('[data-label-4d]').textContent = spaceTime.checked ? '3+1D' : '4D';
-    localStorage.setItem('qc-space-time', String(spaceTime.checked));
+    savePreference('qc-space-time', String(spaceTime.checked));
     window.dispatchEvent(new CustomEvent('qc-space-time-change'));
     if (!spaceTime.checked && current === '2+1d') location.hash = '2d';
     else if (current === '4d') show('4d');
@@ -71,9 +96,10 @@
   const fromHash = () => show(qcViews[location.hash.slice(1)] ? location.hash.slice(1) : '2d');
   tabs.forEach(tab => tab.addEventListener('click', () => { location.hash = tab.dataset.tab; }));
   window.addEventListener('hashchange', fromHash);
-  spaceTime.checked = localStorage.getItem('qc-space-time') === 'true';
+  spaceTime.checked = readPreference('qc-space-time') === 'true';
   spaceTime.addEventListener('change', syncSpaceTime);
   syncSpaceTime();
   localize();
   fromHash();
+  if (!hasSavedLanguage) detectLanguage();
 })();

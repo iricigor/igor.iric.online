@@ -20,6 +20,15 @@ Serbian Latin (`sr-Latn`), and Czech (`cs`). The header language selector applie
 to every dimension, including the optional space/time views, and saves the choice
 in `localStorage` as `qc-language`. Equations, variable names, slider values, and
 the current view are unchanged when switching languages.
+On the first visit without a saved language, the browser requests the visitor's
+country from `https://api.country.is/`: Serbia (`RS`) selects Serbian Latin,
+Czechia (`CZ`) selects Czech, and all other countries use English. This sends the
+visitor's IP address to that third-party service. The detected choice is saved
+under the same key; manual changes override it, including while a lookup is
+pending. Saved choices skip the lookup on later visits. Failed or timed-out
+lookups keep English (or a manual choice) and retry on the next visit.
+If browser storage is unavailable, the page still works but cannot remember
+preferences across visits.
 Small SVG flags identify the languages (Union Jack for English). Browsers with
 customizable selects also show flags in the options; older browsers show the
 selected flag beside the native text selector.
@@ -27,7 +36,8 @@ Translations are in `$web/qc/i18n.js`, keyed by the original English text.
 Static text nodes and accessibility attributes are translated without replacing
 controls or math markup; dynamic labels use `qcI18n.t` at rendering time.
 Keep internal shape identifiers and playback states in English.
-Run the focused localization checks with `node --test tests\qc-i18n.test.cjs`.
+Run the focused localization checks with
+`node --test tests\qc-i18n.test.cjs tests\qc-language.test.cjs`.
 
 QC terminology was cross-checked against two sources per language for conics:
 
