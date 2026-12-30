@@ -1,8 +1,9 @@
 // Markup and drawing shared by the canvas views: 3D, 2+1D and 4D.
 (() => {
+  const saddleNote = 'Saddle is an informal name for this shape. Its precise name is hyperbolic paraboloid.';
   const shapeCard = (attribute, key, color, name, formula, note) => `
-    <button type="button" class="curve" ${attribute}="${key}" aria-pressed="false" style="--color: var(${color})">
-      <span class="curve-top"><span class="dot"></span>${name}</span>
+    <button type="button" class="curve" ${attribute}="${key}" aria-pressed="false" style="--color: var(${color})"${name === 'Saddle' ? ` title="${saddleNote}"` : ''}>
+      <span class="curve-top"><span class="dot"></span><span>${name}${name === 'Saddle' ? '<span aria-hidden="true">*</span>' : ''}</span></span>
       <span class="formula">${formula}</span>
       <span class="description">${note}</span>
     </button>`;
@@ -177,7 +178,7 @@
   }
 
   window.qcCanvas = {
-    shapeCard, rangeCard, context, css, stroke, arrow, dot, watermark, redrawOnChange,
+    saddleNote, shapeCard, rangeCard, context, css, stroke, arrow, dot, watermark, redrawOnChange,
     bindRotation, projector, spaceAxes, sliceAxes, ease, mesh, paint, slicingPlane, fill
   };
 })();
