@@ -31,13 +31,22 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <div id="app-menu" popover aria-label="Menu">
-          <label class="menu-row">Dark mode<span class="toggle"><input id="opt-dark" type="checkbox" role="switch"><span class="toggle-track"></span></span></label>
-          <label class="menu-row">Background images<span class="toggle"><input id="opt-images" type="checkbox" role="switch" checked><span class="toggle-track"></span></span></label>
-          <label class="menu-row">Show space + time views<span class="toggle"><input id="opt-space-time" type="checkbox" role="switch"><span class="toggle-track"></span></span></label>
-          <label class="menu-row solid-option">Spin (3D, 4D)<span class="toggle"><input id="opt-spin" type="checkbox" role="switch"><span class="toggle-track"></span></span></label>
-          <label class="menu-row solid-option">Light (3D, 4D)<span class="toggle"><input id="opt-light" type="checkbox" role="switch" checked><span class="toggle-track"></span></span></label>
-          <button id="comments-menu-open" class="menu-row" type="button" aria-haspopup="dialog" aria-controls="comments-drawer">Leave a comment</button>
-          <a class="menu-row" href="https://igor.iric.online" target="_blank" rel="noopener noreferrer">About the author</a>
+          <div class="menu-group" role="group" aria-labelledby="menu-appearance">
+            <h2 class="menu-group-title" id="menu-appearance">Appearance</h2>
+            <label class="menu-row">Dark mode<span class="toggle"><input id="opt-dark" type="checkbox" role="switch"><span class="toggle-track"></span></span></label>
+            <label class="menu-row">Background images<span class="toggle"><input id="opt-images" type="checkbox" role="switch" checked><span class="toggle-track"></span></span></label>
+          </div>
+          <div class="menu-group" role="group" aria-labelledby="menu-visualization">
+            <h2 class="menu-group-title" id="menu-visualization">Visualization</h2>
+            <label class="menu-row">Show space + time views<span class="toggle"><input id="opt-space-time" type="checkbox" role="switch"><span class="toggle-track"></span></span></label>
+            <label class="menu-row solid-option">Spin (3D, 4D)<span class="toggle"><input id="opt-spin" type="checkbox" role="switch"><span class="toggle-track"></span></span></label>
+            <label class="menu-row solid-option">Light (3D, 4D)<span class="toggle"><input id="opt-light" type="checkbox" role="switch" checked><span class="toggle-track"></span></span></label>
+          </div>
+          <div class="menu-group" role="group" aria-labelledby="menu-about">
+            <h2 class="menu-group-title" id="menu-about">About</h2>
+            <button id="comments-menu-open" class="menu-row" type="button" aria-haspopup="dialog" aria-controls="comments-drawer">Leave a comment</button>
+            <a class="menu-row" href="https://igor.iric.online" target="_blank" rel="noopener noreferrer">About the author</a>
+          </div>
         </div>
       </div>
     </header>

@@ -23,6 +23,8 @@ the current view are unchanged when switching languages.
 Small SVG flags identify the languages (Union Jack for English). Browsers with
 customizable selects also show flags in the options; older browsers show the
 selected flag beside the native text selector.
+The settings menu groups controls under Appearance, Visualization, and About,
+with translated headings and horizontal dividers.
 Translations are in `$web/qc/i18n.js`, keyed by the original English text.
 Static text nodes and accessibility attributes are translated without replacing
 controls or math markup; dynamic labels use `qcI18n.t` at rendering time.
