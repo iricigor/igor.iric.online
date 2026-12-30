@@ -3,6 +3,16 @@
   const messages = [
     ['QC / Quadratic curves', 'QC / Krive drugog reda', 'QC / Kvadratické křivky'],
     ['Language', 'Jezik', 'Jazyk'],
+    ['Comments', 'Komentari', 'Komentáře'],
+    ['Close comments', 'Zatvori komentare', 'Zavřít komentáře'],
+    ['Leave a comment', 'Ostavite komentar', 'Napsat komentář'],
+    ['GraphComment does not support Serbian. Its controls are shown in English.', 'GraphComment ne podržava srpski jezik. Njegove kontrole su prikazane na engleskom.', 'GraphComment nepodporuje srbštinu. Jeho ovládací prvky jsou zobrazeny v angličtině.'],
+    ['Read and comment →', 'Čitaj i komentariši →', 'Číst a komentovat →'],
+    ['Loading the latest comment...', 'Učitavanje najnovijeg komentara...', 'Načítání nejnovějšího komentáře...'],
+    ['No comments yet. Start the discussion.', 'Još nema komentara. Započnite diskusiju.', 'Zatím žádné komentáře. Začněte diskuzi.'],
+    ['Latest comment unavailable. Open the discussion.', 'Najnoviji komentar nije dostupan. Otvorite diskusiju.', 'Nejnovější komentář není k dispozici. Otevřete diskuzi.'],
+    ['Loading comments from GraphComment...', 'Učitavanje komentara sa GraphComment-a...', 'Načítání komentářů z GraphComment...'],
+    ['Comments could not be loaded. Please refresh the page to try again.', 'Komentari nisu učitani. Osvežite stranicu da pokušate ponovo.', 'Komentáře se nepodařilo načíst. Obnovte stránku a zkuste to znovu.'],
     ['A study of quadratic curves', 'Istraživanje krivih drugog reda', 'Zkoumání kvadratických křivek'],
     ['ANALYTIC GEOMETRY', 'ANALITIČKA GEOMETRIJA', 'ANALYTICKÁ GEOMETRIE'],
     ['Dimension', 'Dimenzija', 'Dimenze'],
@@ -245,13 +255,14 @@
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
-      if (node.parentElement.closest('script, style, noscript, option')) continue;
+      if (node.parentElement.closest('script, style, noscript, option, [translate="no"]')) continue;
       const source = sources.get(node) ?? node.textContent.trim();
       if (!catalog.has(source)) continue;
       sources.set(node, source);
       node.textContent = node.textContent.replace(/\S[\s\S]*\S|\S/, t(source));
     }
     for (const node of root.querySelectorAll('[aria-label], [title], [alt]')) {
+      if (node.closest('[translate="no"]')) continue;
       let original = attributes.get(node);
       if (!original) { original = {}; attributes.set(node, original); }
       for (const attribute of ['aria-label', 'title', 'alt']) {
