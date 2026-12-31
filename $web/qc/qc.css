@@ -93,9 +93,9 @@ a.menu-row { color: var(--ink); text-decoration: none; }
 .eyebrow { font-size: 11px; font-weight: 600; color: var(--muted); }
 h1 { font-family: var(--head-font); font-size: clamp(24px, 4vw, 32px); font-weight: 600; line-height: 1.25; margin: 4px 0 8px; }
 .intro p { color: var(--muted); font-size: 13px; line-height: 19px; max-width: 650px; margin: 0; }
-main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'portraits' 'plot' 'controls' 'references' 'comments'; gap: 18px; align-items: start; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'plot' 'controls' 'references' 'comments'; gap: 18px; align-items: start; }
 main > * { min-width: 0; }
-.portraits { grid-area: portraits; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0 -12px -20px; pointer-events: none; }
+.portraits { grid-column: 1; grid-row: plot-start / references-end; align-self: stretch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); align-items: center; gap: 0; margin: 0 -12px; contain: size; pointer-events: none; }
 .portraits picture { display: contents; }
 .portraits img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; opacity: var(--portrait-opacity); filter: grayscale(.4); }
 .frame { position: relative; }
@@ -315,7 +315,7 @@ body:has(#comments-drawer[open]) { overflow: hidden; }
   .plot-panel > .stage { display: flex; flex-direction: column; }
   #d21-canvas, #d3-canvas, #d4-canvas { flex: 1 1 0; min-height: 0; aspect-ratio: auto; object-fit: contain; }
   .plot-heading, .film { flex: none; }
-  .portraits { grid-area: plot; align-self: stretch; margin: 0; grid-template-columns: repeat(2, calc(var(--gutter) * 1.22)); grid-template-rows: repeat(2, minmax(0, 1fr)); justify-content: space-between; contain: size; }
+  .portraits { grid-area: plot; align-self: stretch; align-items: stretch; margin: 0; grid-template-columns: repeat(2, calc(var(--gutter) * 1.22)); grid-template-rows: repeat(2, minmax(0, 1fr)); justify-content: space-between; contain: size; }
   .portrait { display: grid; align-content: center; justify-content: start; min-width: 0; min-height: 0; container-type: size; }
   .portrait:nth-child(even) { justify-content: end; }
   .frame { width: min(100cqw, 66.66cqh); }
@@ -375,7 +375,6 @@ body:has(#comments-drawer[open]) { overflow: hidden; }
   .tag { display: none; }
   header { flex-wrap: wrap; gap: 8px; }
   .dimensions { order: 1; width: 100%; }
-  .portraits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .reference-panel > .panel-body { grid-template-columns: minmax(0, 1fr); }
   .plot-heading { padding: 12px 12px 0; flex-wrap: wrap; }
   footer { flex-direction: column; }
